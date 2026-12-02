@@ -4,6 +4,21 @@
 
 ## Log Entries
 
+### 2026-12-02 17:54 — Complete Slice 8: 3-Mode Tournament Engine API & UI (Liga, Cup, RR-KO)
+- **Summary:** Implemented the complete 3-mode Tournament platform (`liga`, `cup` with BYE & penalty tiebreaks, `rrko` Group A/B → Semifinals → Final), server-verified Master/Tournament Committee Code access control, public team/player registration (up to 100 teams), live standings, player stat leaderboards, and 1-voter-per-tournament Best Player Voting on branch `feat/tournaments-3mode`.
+- **Changes:**
+  - Services: `src/lib/services/tournaments-core.ts`, `src/lib/services/tournaments-actions.ts`, `src/lib/services/tournaments.test.ts`.
+  - APIs: `/api/tournaments`, `/api/tournaments/[id]`, `/api/tournaments/[id]/register`, `/api/tournaments/[id]/vote`, `/api/admin/master-code`.
+  - UI & Pages: `src/app/turnamen/page.tsx`, `src/app/turnamen/[id]/page.tsx`, `src/components/tournaments/TournamentListClient.tsx`, `src/components/tournaments/TournamentDetailClient.tsx`.
+- **Skills Used:** `transfermarkt-domain`, `sharp-edges`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (13 test files, 50/50 tests passed)
+  - `npm run build` — PASS (exit 0; all 31 app & API routes built cleanly)
+- **Open Risks / Next Steps:**
+  - Proceed to final Slice 9 (`feat/telegram-bot-and-hardening`): stateless Telegram Bot notifier wired to transfer/media events, Admin Master Committee Code UI, final `ponytail-audit` + `sharp-edges` security & modularity audit, full verification, and Manual Browser QA Checklist for Arya.
+
 ### 2026-12-02 17:49 — Complete Slice 7: Sparring Board & Admin WIB Open/Close Schedules
 - **Summary:** Built the public Sparring Board (`/sparring`) with direct WhatsApp coordination links, format/status filters, auto `SPARRING` news generation, WIB schedule guard, and Admin schedule editor + sparring moderation tab on branch `feat/sparring-and-schedules`.
 - **Changes:**

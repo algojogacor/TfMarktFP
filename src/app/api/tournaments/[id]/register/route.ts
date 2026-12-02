@@ -1,0 +1,37 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getReadyDb } from "@/db/ensure";
+import { jsonError } from "@/lib/services/http";
+import {
+  registerTournamentPlayer,
+  registerTournamentTeam,
+} from "@/lib/services/tournaments-actions";
+import {
+  tournamentPlayerRegisterSchema,
+  tournamentTeamRegisterSchema,
+} from "@/lib/validators/tournament";
+
+const bodySchema = z.discriminatedUnion("kind", [
+  tournamentTeamRegisterSchema.extend({ kind: z.literal("team") }),
+  tournamentPlayerRegisterSchema.extend({ kind: z.literal("player") }),
+]);
+
+export async function POST(
+  request: Request,
+  context: { readonly params: Promise<{ readonly id: string }> }
+) {
+  try {
+    const { id } = await context.params;
+    const parsed = bodySchema.parse(await request.json());
+    const db = await getReadyDb();
+
+    if (parsed.kind === "team") {
+      const team = await registerTournamentTeam(db, id, parsed);
+      return NextResponse.json({ team }, { status: 201 });
+    }
+    const player = await registerTournamentPlayer(db, id, parsed);
+    return NextResponse.json({ player }, { status: 201 });
+  } catch (err) {
+    return jsonError(err);
+  }
+}
