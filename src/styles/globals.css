@@ -1,21 +1,80 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
 html,
 body {
   overflow-x: clip;
   background-color: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  caret-color: var(--color-accent);
 }
 
+::selection {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+/* Themed focus rings for keyboard navigation (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbar matching stadium chalk & turf */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* Display typography — upright athletic scoreboard feel, never italic */
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--font-display);
   font-style: normal;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+}
+
+.font-display-score {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
 }
 
 .font-mono-num {
@@ -23,16 +82,31 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Primary editorial card surface */
 .surface-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
 }
 
+/* Subtle mowed turf stripe backdrop strictly for dark scoreboard boards */
+.pitch-scoreboard {
+  background-color: var(--color-surface-strong);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.022) 0px,
+    rgba(255, 255, 255, 0.022) 48px,
+    transparent 48px,
+    transparent 96px
+  );
+  color: var(--color-ink-inverse);
+}
+
+/* Tactile card hover — lifts container cleanly, never zooms internal images */
 .interactive-card {
   transition:
-    transform 160ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 160ms ease,
     box-shadow 160ms ease;
 }
@@ -40,4 +114,70 @@ h4 {
 .interactive-card:hover {
   transform: translateY(-2px);
   border-color: var(--color-accent);
+  box-shadow: var(--shadow-lift);
+}
+
+.interactive-card:active {
+  transform: translateY(0);
+}
+
+/* MagicUI CSS-first GPU animations (disabled in Mode Hemat 2D & reduced motion) */
+@keyframes magic-shine-pulse {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+@keyframes magic-border-beam {
+  0% {
+    offset-distance: 0%;
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes magic-shiny-text {
+  0%,
+  90%,
+  100% {
+    background-position: calc(-100% - 100px) 0;
+  }
+  30%,
+  60% {
+    background-position: calc(100% + 100px) 0;
+  }
+}
+
+.animate-magic-shine {
+  background-size: 300% 300%;
+  animation: magic-shine-pulse var(--shine-duration, 10s) linear infinite;
+}
+
+.animate-magic-beam {
+  animation: magic-border-beam var(--beam-duration, 8s) linear infinite;
+}
+
+.animate-magic-shiny-text {
+  animation: magic-shiny-text 5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-magic-shine,
+  .animate-magic-beam,
+  .animate-magic-shiny-text {
+    animation: none !important;
+  }
+
+  .interactive-card,
+  .interactive-card:hover {
+    transform: none !important;
+    transition: none !important;
+  }
 }

@@ -71,31 +71,36 @@ export function SparringBoardClient({
         <SparringCreateForm onSuccess={() => setShowForm(false)} />
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {["ALL", ...SPARRING_FORMATS].map((f) => (
           <button
             key={f}
             type="button"
             onClick={() => setFormatFilter(f)}
-            className={`min-h-[36px] rounded-lg px-3 text-xs font-bold ${
+            aria-pressed={formatFilter === f}
+            className={`min-h-[34px] cursor-pointer rounded-[4px] px-3 text-xs font-bold tracking-wide uppercase transition-colors ${
               formatFilter === f
                 ? "bg-[var(--color-accent)] text-white"
-                : "border border-[var(--color-border)] bg-white text-[var(--color-ink-muted)]"
+                : "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:border-[var(--color-accent)]"
             }`}
           >
             {f === "ALL" ? "Semua Format" : f}
           </button>
         ))}
-        <span className="mx-1 h-4 w-px self-center bg-[var(--color-border)]" />
+        <span
+          className="mx-1 h-4 w-px self-center bg-[var(--color-border-strong)]"
+          aria-hidden="true"
+        />
         {["ALL", ...SPARRING_STATUSES].map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => setStatusFilter(s)}
-            className={`min-h-[36px] rounded-lg px-3 text-xs font-bold ${
+            aria-pressed={statusFilter === s}
+            className={`min-h-[34px] cursor-pointer rounded-[4px] px-3 text-xs font-bold tracking-wide uppercase transition-colors ${
               statusFilter === s
                 ? "bg-[var(--color-surface-strong)] text-white"
-                : "border border-[var(--color-border)] bg-white text-[var(--color-ink-muted)]"
+                : "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:border-[var(--color-accent)]"
             }`}
           >
             {s === "ALL" ? "Semua Status" : s}

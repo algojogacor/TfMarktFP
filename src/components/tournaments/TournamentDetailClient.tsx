@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import type { PlayerPosition } from "@/lib/domain/characters";
 import type { TournamentDetailDto } from "@/lib/services/tournaments-core";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge, Card, ErrorState } from "@/components/ui/primitives";
 import { TournamentMatchesTab } from "./TournamentMatchesTab";
 import { TournamentStandingsTab } from "./TournamentStandingsTab";
@@ -177,61 +179,56 @@ export function TournamentDetailClient({
   }
 
   return (
-    <div className="space-y-6">
-      <Card className="space-y-3">
+    <Tabs
+      value={tab}
+      onValueChange={(v) =>
+        setTab(v as "teams" | "matches" | "standings" | "stats")
+      }
+      className="space-y-6"
+    >
+      <Card className="space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ["teams", `Peserta (${tournament.teamCount})`],
-                ["matches", `Laga (${tournament.matches.length})`],
-                ["standings", "Klasemen & Bagan"],
-                ["stats", "Leaderboard & Voting"],
-              ] as const
-            ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setTab(k)}
-                className={`min-h-[40px] rounded-xl px-3.5 text-xs font-bold ${
-                  tab === k
-                    ? "bg-[var(--color-accent)] text-white"
-                    : "bg-[var(--color-surface-subtle)] text-[var(--color-ink-muted)]"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <TabsList>
+            <TabsTrigger value="teams">
+              Peserta ({tournament.teamCount})
+            </TabsTrigger>
+            <TabsTrigger value="matches">
+              Laga ({tournament.matches.length})
+            </TabsTrigger>
+            <TabsTrigger value="standings">Klasemen &amp; Bagan</TabsTrigger>
+            <TabsTrigger value="stats">Leaderboard &amp; Voting</TabsTrigger>
+          </TabsList>
 
           {isAdmin ? (
             <Badge tone="green">Mode Admin Aktif</Badge>
           ) : verifiedCode ? (
             <div className="flex items-center gap-2">
               <Badge tone="green">Mode Panitia Aktif</Badge>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   setVerifiedCode(null);
                   setInfo(null);
                 }}
-                className="min-h-[34px] rounded-lg border border-[var(--color-border)] px-2.5 text-xs font-semibold text-[var(--color-ink-muted)]"
               >
                 Keluar Panitia
-              </button>
+              </Button>
             </div>
           ) : (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setShowPanitiaForm((prev) => !prev);
                 setError(null);
               }}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-ink-muted)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]"
             >
               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Akses Panitia</span>
-            </button>
+            </Button>
           )}
         </div>
 
@@ -252,25 +249,29 @@ export function TournamentDetailClient({
               placeholder="Masukkan Kode Panitia Turnamen"
               className="min-h-[40px] flex-1 rounded-lg border border-[var(--color-border)] bg-white px-3 text-xs text-[var(--color-ink)]"
             />
-            <button
+            <Button
               type="submit"
+              variant="pitch"
+              size="sm"
               disabled={verifying}
-              className="min-h-[40px] rounded-lg bg-[var(--color-surface-strong)] px-4 text-xs font-bold text-white disabled:opacity-60"
             >
               {verifying ? "Memverifikasi..." : "Aktifkan Mode Panitia"}
-            </button>
+            </Button>
           </form>
         ) : null}
       </Card>
 
       {error ? <ErrorState message={error} /> : null}
       {info ? (
-        <p className="rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-accent-soft)] px-4 py-3 text-xs font-bold text-[var(--color-accent-strong)]">
+        <p
+          role="status"
+          className="rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-accent-soft)] px-4 py-3 text-xs font-bold text-[var(--color-accent-strong)]"
+        >
           {info}
         </p>
       ) : null}
 
-      {tab === "teams" ? (
+      <TabsContent value="teams">
         <TournamentTeamsTab
           tournament={tournament}
           canManage={canManage}
@@ -278,9 +279,9 @@ export function TournamentDetailClient({
           onRegisterPlayer={handleRegisterPlayer}
           onPatch={callPatch}
         />
-      ) : null}
+      </TabsContent>
 
-      {tab === "matches" ? (
+      <TabsContent value="matches">
         <TournamentMatchesTab
           tournament={tournament}
           canManage={canManage}
@@ -289,20 +290,20 @@ export function TournamentDetailClient({
           }
           onScoreSubmit={handleScoreSubmit}
         />
-      ) : null}
+      </TabsContent>
 
-      {tab === "standings" ? (
+      <TabsContent value="standings">
         <TournamentStandingsTab tournament={tournament} />
-      ) : null}
+      </TabsContent>
 
-      {tab === "stats" ? (
+      <TabsContent value="stats">
         <TournamentStatsVoteTab
           tournament={tournament}
           canManage={canManage}
           onSaveStat={callPatch}
           onVote={handleVote}
         />
-      ) : null}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }

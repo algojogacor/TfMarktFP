@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 import { getCachedHomeSummary, trackPageViewAsync } from "@/lib/cache";
 import { formatRupiah } from "@/lib/domain/pricing";
-import { Badge, Card, StatTile } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/button";
+import { Badge, Card } from "@/components/ui/primitives";
 import { HomeSpotlight } from "@/components/three/HomeSpotlight";
 
 export const dynamic = "force-dynamic";
@@ -28,174 +29,247 @@ export default async function HomePage() {
   } = await getCachedHomeSummary();
 
   return (
-    <main className="mx-auto max-w-7xl space-y-10 px-4 py-8">
-      <section className="overflow-hidden rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface)]">
-        <div className="grid gap-6 p-6 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:p-8">
-          <div className="min-w-0">
-            <Badge tone="green">
-              Bursa Transfer Komunitas Flash Peak • Resmi Aturan A–E
-            </Badge>
-            <h1 className="mt-4 text-3xl leading-tight font-bold tracking-tight text-[var(--color-ink)] sm:text-4xl">
-              Pusat Data Market Value, Nilai Transfer &amp; Turnamen Flash Peak
-            </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
-              Cek valuasi resmi setiap pemain berdasarkan Rating Ranked, Bintang
-              World Class, dan prestasi turnamen. Pantau berita transfer
-              terbaru, cari lawan sparring, dan kelola turnamen 3 mode dalam
-              satu platform ringan.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/ranking"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-bold text-white transition hover:bg-[var(--color-accent-strong)]"
-              >
-                <span>Lihat Ranking Market</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/daftar"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-5 text-sm font-bold text-[var(--color-ink)] transition hover:border-[var(--color-accent)]"
-              >
-                <UserPlus className="h-4 w-4 text-[var(--color-accent)]" />
-                <span>Daftar Player</span>
-              </Link>
-              <Link
-                href="/aturan"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--color-surface-subtle)] px-4 text-sm font-semibold text-[var(--color-accent-strong)] transition hover:bg-[var(--color-accent-soft)]"
-              >
-                <span>Kalkulator Aturan A–E</span>
-              </Link>
+    <main className="mx-auto max-w-7xl space-y-12 px-4 py-7 sm:py-9">
+      {/* Matchday Transfer Desk Hero — zero heavy animations above the fold */}
+      <section className="overflow-hidden rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]">
+        <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]">
+          <div className="flex flex-col justify-between p-6 sm:p-8 lg:p-10">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="pitch">Bursa Transfer Resmi</Badge>
+                <Badge tone="neutral">Aturan A-E</Badge>
+              </div>
+
+              <h1 className="mt-4 text-4xl leading-[0.98] font-extrabold tracking-tight text-[var(--color-ink)] uppercase sm:text-5xl lg:text-[54px]">
+                Data Market Value, Transfer &amp; Turnamen Flash Peak
+              </h1>
+
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
+                Cek harga pasar pemain dari Rating Ranked, Bintang WC, dan gelar
+                turnamen. Cari lawan sparring, ikuti kabar transfer terbaru, dan
+                kelola kompetisi hingga 100 tim dalam satu papan data cepat.
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <Button asChild size="lg">
+                  <Link href="/ranking">
+                    <span>Lihat Ranking Market</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <Link href="/daftar">
+                    <UserPlus
+                      className="h-4 w-4 text-[var(--color-accent)]"
+                      aria-hidden="true"
+                    />
+                    <span>Daftar Player</span>
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="subtle">
+                  <Link href="/aturan">Kalkulator Aturan A-E</Link>
+                </Button>
+              </div>
             </div>
+
+            {/* Compact Stadium KPI Ticker Strip (replaces 4 generic SaaS boxes) */}
+            <dl className="mt-8 grid grid-cols-2 gap-y-4 border-t border-[var(--color-border)] pt-5 sm:grid-cols-4 sm:gap-y-0 sm:divide-x sm:divide-[var(--color-border)]">
+              {[
+                { label: "Pemain Aktif", value: totalPlayers },
+                { label: "Club Terdaftar", value: totalClubs },
+                { label: "Sparring Buka", value: openSparring },
+                { label: "Turnamen", value: totalTournaments },
+              ].map((stat, idx) => (
+                <div
+                  key={stat.label}
+                  className={idx === 0 ? "sm:pr-4" : "sm:px-4"}
+                >
+                  <dt className="text-[11px] font-bold tracking-[0.08em] text-[var(--color-ink-muted)] uppercase">
+                    {stat.label}
+                  </dt>
+                  <dd className="font-display-score mt-1 text-3xl leading-none font-extrabold text-[var(--color-ink)]">
+                    {stat.value.toLocaleString("id-ID")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-strong)] p-5 text-[var(--color-ink-inverse)]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold tracking-[0.14em] text-[#9ee5ba] uppercase">
-                Transfer Wire • Live
-              </span>
-              <span className="font-mono-num text-xs text-[#c7edd6]">
-                {views.toLocaleString("id-ID")} tayangan
-              </span>
-            </div>
-
-            {recentTransfers.length > 0 ? (
-              <ul className="mt-4 space-y-2.5">
-                {recentTransfers.map((tr) => (
-                  <li
-                    key={tr.id}
-                    className="rounded-lg bg-white/10 px-3 py-2.5 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold">{tr.playerNick}</span>
-                      <span className="font-mono-num font-bold text-[#9ee5ba]">
-                        {formatRupiah(tr.totalPaid)}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[#d7f3e2]">
-                      {tr.fromClubName} → {tr.toClubName}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="my-6 rounded-lg bg-white/10 p-4 text-sm text-[#d7f3e2]">
-                Belum ada transaksi transfer tercatat. Begitu Admin
-                mengonfirmasi transfer, kabar resminya muncul otomatis di sini.
+          {/* Right Stage: Deep Turf Broadcast Transfer Wire */}
+          <div className="pitch-scoreboard flex flex-col justify-between border-t border-white/10 p-6 sm:p-7 lg:border-t-0 lg:border-l">
+            <div>
+              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="h-2 w-2 rounded-full bg-[var(--color-pitch-signal)]"
+                    aria-hidden="true"
+                  />
+                  <span className="font-display-score text-sm font-bold tracking-[0.14em] text-[var(--color-pitch-signal)] uppercase">
+                    Transfer Wire Live
+                  </span>
+                </div>
+                <span className="font-mono-num text-xs text-[var(--color-ink-inverse-muted)]">
+                  {views.toLocaleString("id-ID")} tayangan
+                </span>
               </div>
-            )}
+
+              {recentTransfers.length > 0 ? (
+                <ul className="mt-4 divide-y divide-white/10">
+                  {recentTransfers.map((tr) => (
+                    <li key={tr.id} className="py-3 first:pt-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-display-score text-lg leading-tight font-bold tracking-wide text-white uppercase">
+                          {tr.playerNick}
+                        </span>
+                        <span className="font-mono-num shrink-0 rounded-[4px] bg-white/10 px-2 py-0.5 text-xs font-bold text-[var(--color-pitch-signal)]">
+                          {formatRupiah(tr.totalPaid)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-[var(--color-ink-inverse-muted)]">
+                        {tr.fromClubName}{" "}
+                        <span className="text-[var(--color-pitch-signal)]">
+                          →
+                        </span>{" "}
+                        <strong className="font-semibold text-white">
+                          {tr.toClubName}
+                        </strong>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="my-6 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-[var(--color-ink-inverse-muted)]">
+                  Belum ada transfer resmi tercatat. Begitu Admin mengonfirmasi
+                  perpindahan pemain, laporannya langsung tampil di papan ini.
+                </div>
+              )}
+            </div>
 
             <Link
               href="/media"
-              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#9ee5ba] hover:underline"
+              className="mt-5 inline-flex min-h-[42px] items-center justify-between rounded-lg border border-white/15 bg-white/8 px-3.5 text-xs font-bold text-white transition-colors hover:border-[var(--color-pitch-signal)]/60 hover:bg-white/12"
             >
               <span>Buka Ruang Berita &amp; Poster Transfer</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 text-[var(--color-pitch-signal)]"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile
-          label="Pemain Aktif"
-          value={totalPlayers.toLocaleString("id-ID")}
-          hint="Terdata di bursa"
-        />
-        <StatTile
-          label="Club Terdaftar"
-          value={totalClubs.toLocaleString("id-ID")}
-          hint="Tim komunitas"
-        />
-        <StatTile
-          label="Sparring Dibuka"
-          value={openSparring.toLocaleString("id-ID")}
-          hint="Siap dihubungi via WA"
-        />
-        <StatTile
-          label="Turnamen"
-          value={totalTournaments.toLocaleString("id-ID")}
-          hint="Liga, Cup & RR-KO"
-        />
-      </section>
+      {/* Asymmetric Feature Lanes (avoids monotonous 4-identical-box grid) */}
+      <section className="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Link
+            href="/ranking"
+            className="surface-card interactive-card flex flex-col justify-between p-5"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-surface-strong)] text-[var(--color-pitch-signal)]">
+                  <Award className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <Badge tone="gold">Aturan A-E</Badge>
+              </div>
+              <h2 className="mt-4 text-2xl font-extrabold text-[var(--color-ink)] uppercase">
+                Ranking &amp; Valuasi
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                Papan peringkat lengkap berdasarkan Nilai Transfer, Market
+                Value, Rating Ranked, dan Bintang WC.
+              </p>
+            </div>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-accent-strong)]">
+              Buka Ranking{" "}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </Link>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            href: "/ranking",
-            icon: Award,
-            title: "Ranking & Valuasi",
-            desc: "Urutkan pemain berdasarkan Nilai Transfer, Market Value, atau Rating.",
-          },
-          {
-            href: "/club",
-            icon: Users,
-            title: "Direktori Club",
-            desc: "Lihat daftar club, roster aktif, dan total valuasi skuad.",
-          },
-          {
-            href: "/sparring",
-            icon: Swords,
-            title: "Sparring Board",
-            desc: "Buka jadwal tanding dan hubungi manajemen tim langsung via WhatsApp.",
-          },
-          {
-            href: "/turnamen",
-            icon: Trophy,
-            title: "Turnamen 3 Mode",
-            desc: "Klasemen Liga, bagan Cup Knockout, RR-KO, statistik, dan voting MVP.",
-          },
-        ].map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="surface-card interactive-card flex flex-col justify-between p-5"
-            >
+          <Link
+            href="/turnamen"
+            className="surface-card interactive-card flex flex-col justify-between p-5"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-accent)] text-white">
+                  <Trophy className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <Badge tone="green">Maks 100 Tim</Badge>
+              </div>
+              <h2 className="mt-4 text-2xl font-extrabold text-[var(--color-ink)] uppercase">
+                Turnamen 3 Mode
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                Liga, CUP Sistem Grup, dan RR-KO lengkap dengan bagan gugur,
+                podium juara, dan voting Best Player.
+              </p>
+            </div>
+            <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-accent-strong)]">
+              Buka Turnamen{" "}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </Link>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <Link
+            href="/club"
+            className="surface-card interactive-card flex flex-1 items-center justify-between gap-4 p-5"
+          >
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-strong)]">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </span>
               <div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h2 className="mt-4 text-base font-bold text-[var(--color-ink)]">
-                  {item.title}
+                <h2 className="text-xl font-extrabold text-[var(--color-ink)] uppercase">
+                  Direktori Club
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-                  {item.desc}
+                <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                  Daftar skuad komunitas, jumlah pemain aktif, dan total valuasi
+                  tiap club.
                 </p>
               </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--color-accent)]">
-                Buka <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
+            <ArrowRight
+              className="h-4 w-4 shrink-0 text-[var(--color-accent)]"
+              aria-hidden="true"
+            />
+          </Link>
+
+          <Link
+            href="/sparring"
+            className="surface-card interactive-card flex flex-1 items-center justify-between gap-4 p-5"
+          >
+            <div className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent-strong)]">
+                <Swords className="h-5 w-5" aria-hidden="true" />
               </span>
-            </Link>
-          );
-        })}
+              <div>
+                <h2 className="text-xl font-extrabold text-[var(--color-ink)] uppercase">
+                  Sparring Board
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                  Jadwal tanding 5v5, 6v6, hingga 11v11 dengan kontak WhatsApp
+                  manajer tim.
+                </p>
+              </div>
+            </div>
+            <ArrowRight
+              className="h-4 w-4 shrink-0 text-[var(--color-accent)]"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
       </section>
 
       <HomeSpotlight />
 
+      {/* Editorial Transfer News Desk */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-xl font-bold text-[var(--color-ink)]">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--color-border)] pb-3">
+          <h2 className="flex items-center gap-2 text-2xl font-extrabold text-[var(--color-ink)] uppercase sm:text-3xl">
             <Newspaper
               className="h-5 w-5 text-[var(--color-accent)]"
               aria-hidden="true"
@@ -204,9 +278,10 @@ export default async function HomePage() {
           </h2>
           <Link
             href="/media"
-            className="text-sm font-bold text-[var(--color-accent)] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-accent-strong)] hover:underline"
           >
-            Semua Berita
+            <span>Semua Berita</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -216,29 +291,34 @@ export default async function HomePage() {
               <Link
                 key={post.id}
                 href={`/media/${post.slug}`}
-                className="surface-card interactive-card block p-5"
+                className="surface-card interactive-card flex flex-col justify-between p-5"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <Badge tone="green">{post.category}</Badge>
-                  <span className="font-mono-num text-xs text-[var(--color-ink-muted)]">
-                    {post.views} views
-                  </span>
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge tone="green">{post.category}</Badge>
+                    <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink-muted)]">
+                      {post.views} tayangan
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-xl leading-snug font-bold text-[var(--color-ink)] uppercase">
+                    {post.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                    {post.description}
+                  </p>
                 </div>
-                <h3 className="mt-3 text-base font-bold text-[var(--color-ink)]">
-                  {post.title}
-                </h3>
-                <p className="mt-1.5 line-clamp-2 text-sm text-[var(--color-ink-muted)]">
-                  {post.description}
-                </p>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--color-accent)]">
+                  Baca &amp; Unduh Poster{" "}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
               </Link>
             ))}
           </div>
         ) : (
           <Card>
             <p className="text-sm text-[var(--color-ink-muted)]">
-              Belum ada berita media dipublikasikan. Admin dapat menerbitkan
-              berita atau memicu berita otomatis saat pendaftaran &amp; transfer
-              pemain.
+              Belum ada berita media diterbitkan. Kabar resmi pendaftaran dan
+              transfer pemain akan langsung muncul di sini.
             </p>
           </Card>
         )}

@@ -28,7 +28,8 @@ const ModeContext = createContext<ModeContextValue>({
 });
 
 export function ModeProvider({ children }: { readonly children: ReactNode }) {
-  const [mode, setModeState] = useState<RenderMode>("3d");
+  // Default to Mode Hemat 2D so low-end phones and weak networks load zero heavy effects.
+  const [mode, setModeState] = useState<RenderMode>("2d");
 
   useEffect(() => {
     try {

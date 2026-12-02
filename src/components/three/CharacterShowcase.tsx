@@ -84,13 +84,13 @@ export function CharacterShowcase({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-xs">
         <div className="min-w-0">
-          <p className="font-bold text-[var(--color-ink)]">
+          <p className="font-display-score text-base leading-none font-extrabold text-[var(--color-ink)] uppercase">
             {character?.name ?? characterKey}{" "}
             {character ? `(${character.primaryPosition})` : ""}
           </p>
-          <p className="text-[11px] text-[var(--color-ink-muted)]">
+          <p className="mt-0.5 text-[11px] text-[var(--color-ink-muted)]">
             {errorMsg
               ? errorMsg
               : show3d
@@ -105,7 +105,7 @@ export function CharacterShowcase({
           <button
             type="button"
             onClick={() => setMode("2d")}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2.5 text-xs font-bold text-[var(--color-ink)]"
+            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-2.5 text-xs font-bold text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]"
           >
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Ke Mode 2D</span>
@@ -119,9 +119,12 @@ export function CharacterShowcase({
               setActivated(true);
               setLoading3d(true);
             }}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[var(--color-accent)] px-3 text-xs font-bold text-white transition hover:bg-[var(--color-accent-strong)]"
+            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-md bg-[var(--color-surface-strong)] px-3 text-xs font-bold text-white transition-colors hover:bg-[var(--color-accent)]"
           >
-            <Box className="h-3.5 w-3.5" aria-hidden="true" />
+            <Box
+              className="h-3.5 w-3.5 text-[var(--color-pitch-signal)]"
+              aria-hidden="true"
+            />
             <span>Inspeksi 3D 360°</span>
           </button>
         )}

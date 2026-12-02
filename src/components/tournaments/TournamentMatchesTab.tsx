@@ -209,13 +209,17 @@ export function TournamentMatchesTab({
                     {m.isBye ? "BYE Otomatis" : m.status}
                   </Badge>
                 </div>
-                <p className="text-center text-sm font-bold text-[var(--color-ink)]">
-                  {m.homeTeam}{" "}
-                  <span className="font-mono-num mx-2 text-base text-[var(--color-accent-strong)]">
-                    {m.homeGoals} - {m.awayGoals}
-                  </span>{" "}
-                  {m.awayTeam}
-                </p>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 rounded-lg bg-[var(--color-surface-subtle)]/75 px-3 py-2.5">
+                  <span className="font-display-score truncate text-right text-lg font-extrabold text-[var(--color-ink)] uppercase">
+                    {m.homeTeam}
+                  </span>
+                  <span className="font-display-score rounded-[4px] bg-[var(--color-surface-strong)] px-2.5 py-0.5 text-lg font-extrabold text-[var(--color-pitch-signal)]">
+                    {m.isBye ? "BYE" : `${m.homeGoals} - ${m.awayGoals}`}
+                  </span>
+                  <span className="font-display-score truncate text-left text-lg font-extrabold text-[var(--color-ink)] uppercase">
+                    {m.awayTeam}
+                  </span>
+                </div>
                 {m.penaltiesWinner ? (
                   <p className="text-center text-xs font-semibold text-[var(--color-ink-muted)]">
                     Menang adu penalti: {m.penaltiesWinner}

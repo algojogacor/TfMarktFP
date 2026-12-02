@@ -44,7 +44,7 @@ export function MediaFeedClient({
 
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {["ALL", ...MEDIA_CATEGORIES].map((category) => {
           const active = activeCat === category;
           return (
@@ -52,10 +52,11 @@ export function MediaFeedClient({
               key={category}
               type="button"
               onClick={() => handleSelectCategory(category)}
-              className={`inline-flex min-h-[38px] items-center rounded-lg px-3 text-xs font-bold transition ${
+              aria-pressed={active}
+              className={`inline-flex min-h-[36px] cursor-pointer items-center rounded-[4px] px-3 text-xs font-bold tracking-wide uppercase transition-colors ${
                 active
-                  ? "bg-[var(--color-accent)] text-white"
-                  : "border border-[var(--color-border)] bg-white text-[var(--color-ink-muted)] hover:border-[var(--color-accent)]"
+                  ? "bg-[var(--color-surface-strong)] text-white"
+                  : "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]"
               }`}
             >
               {category === "ALL" ? "Semua Berita" : category}
@@ -104,7 +105,7 @@ export function MediaFeedClient({
                         {post.views} views
                       </span>
                     </div>
-                    <h2 className="mt-2.5 text-base font-bold text-[var(--color-ink)]">
+                    <h2 className="mt-2.5 text-xl leading-snug font-extrabold text-[var(--color-ink)] uppercase">
                       {post.title}
                     </h2>
                     <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">

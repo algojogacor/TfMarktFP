@@ -1,21 +1,9 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, Inbox } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Badge as ShadBadge, type BadgeTone } from "./badge";
 
-export type BadgeTone =
-  "green" | "neutral" | "gold" | "warning" | "danger" | "solid";
-
-const BADGE_STYLES: Record<BadgeTone, string> = {
-  green:
-    "bg-[var(--color-accent-soft)] text-[var(--color-accent-strong)] border border-[var(--color-border)]",
-  neutral:
-    "bg-[var(--color-surface-subtle)] text-[var(--color-ink-muted)] border border-[var(--color-border)]",
-  gold: "bg-[var(--color-gold-soft)] text-[var(--color-gold)] border border-[#ebd5a7]",
-  warning:
-    "bg-[var(--color-warning-soft)] text-[var(--color-warning)] border border-[#f5d08a]",
-  danger:
-    "bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[#f5b8b8]",
-  solid: "bg-[var(--color-accent)] text-[var(--color-ink-inverse)]",
-};
+export type { BadgeTone };
 
 export function Badge({
   children,
@@ -27,11 +15,9 @@ export function Badge({
   readonly className?: string;
 }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${BADGE_STYLES[tone]} ${className}`}
-    >
+    <ShadBadge tone={tone} shape="chip" className={className}>
       {children}
-    </span>
+    </ShadBadge>
   );
 }
 
@@ -42,7 +28,7 @@ export function Card({
   readonly children: ReactNode;
   readonly className?: string;
 }) {
-  return <div className={`surface-card p-5 ${className}`}>{children}</div>;
+  return <div className={cn("surface-card p-5", className)}>{children}</div>;
 }
 
 export function SectionHeader({
@@ -57,18 +43,22 @@ export function SectionHeader({
   readonly action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-3 border-b border-[var(--color-border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="text-xs font-bold tracking-[0.14em] text-[var(--color-accent)] uppercase">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-[var(--color-accent)] uppercase">
+            <span
+              className="h-1.5 w-1.5 rounded-[2px] bg-[var(--color-accent)]"
+              aria-hidden="true"
+            />
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--color-ink)] sm:text-3xl">
+        <h1 className="mt-1 text-3xl leading-[1.06] font-extrabold tracking-tight text-[var(--color-ink)] uppercase sm:text-4xl">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-2xl text-sm text-[var(--color-ink-muted)]">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-muted)]">
             {description}
           </p>
         ) : null}
@@ -88,15 +78,15 @@ export function StatTile({
   readonly hint?: string;
 }) {
   return (
-    <div className="surface-card p-4">
-      <p className="text-xs font-semibold tracking-wide text-[var(--color-ink-muted)] uppercase">
+    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3.5 shadow-xs">
+      <p className="text-[11px] font-bold tracking-[0.08em] text-[var(--color-ink-muted)] uppercase">
         {label}
       </p>
-      <p className="font-mono-num mt-1.5 text-2xl font-bold text-[var(--color-ink)]">
+      <p className="font-display-score mt-1 text-3xl leading-none font-extrabold text-[var(--color-ink)]">
         {value}
       </p>
       {hint ? (
-        <p className="mt-1 text-xs text-[var(--color-ink-muted)]">{hint}</p>
+        <p className="mt-1.5 text-xs text-[var(--color-ink-muted)]">{hint}</p>
       ) : null}
     </div>
   );
@@ -113,10 +103,10 @@ export function EmptyState({
 }) {
   return (
     <div className="surface-card flex flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface-subtle)] text-[var(--color-accent)]">
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-surface-subtle)] text-[var(--color-accent)]">
         <Inbox className="h-6 w-6" aria-hidden="true" />
       </div>
-      <h2 className="mt-4 text-lg font-bold text-[var(--color-ink)]">
+      <h2 className="mt-4 text-xl font-bold text-[var(--color-ink)] uppercase">
         {title}
       </h2>
       <p className="mt-1.5 max-w-md text-sm text-[var(--color-ink-muted)]">
@@ -139,37 +129,24 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="rounded-xl border border-[#f5b8b8] bg-[var(--color-danger-soft)] p-5 text-[var(--color-danger)]"
+      className="flex flex-col gap-3 rounded-xl border border-[#f1b4b4] bg-[var(--color-danger-soft)] p-4 text-sm text-[var(--color-danger)] sm:flex-row sm:items-center sm:justify-between"
     >
-      <div className="flex items-start gap-3">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-bold">{title}</h3>
-          <p className="mt-1 text-sm">{message}</p>
-          {onRetry ? (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="mt-3 inline-flex min-h-[40px] items-center rounded-lg bg-[var(--color-danger)] px-4 text-xs font-semibold text-white transition hover:opacity-90"
-            >
-              Coba Lagi
-            </button>
-          ) : null}
+      <div className="flex items-start gap-2.5">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <div>
+          <p className="font-bold">{title}</p>
+          <p className="text-xs opacity-90">{message}</p>
         </div>
       </div>
-    </div>
-  );
-}
-
-export function LoadingRows({ count = 4 }: { readonly count?: number }) {
-  return (
-    <div className="space-y-3" aria-busy="true" aria-label="Memuat data">
-      {Array.from({ length: count }).map((_, index) => (
-        <div
-          key={index}
-          className="h-16 animate-pulse rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)]"
-        />
-      ))}
+      {onRetry ? (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-[38px] shrink-0 rounded-lg bg-[var(--color-danger)] px-3.5 text-xs font-bold text-white"
+        >
+          Coba Lagi
+        </button>
+      ) : null}
     </div>
   );
 }

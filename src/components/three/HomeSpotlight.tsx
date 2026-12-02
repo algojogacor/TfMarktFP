@@ -11,33 +11,32 @@ export function HomeSpotlight() {
     GAME_CHARACTERS.find((c) => c.key === selected) ?? GAME_CHARACTERS[0];
 
   useEffect(() => {
-    // Preload 2D character card portraits on idle so switching characters is instant.
     const preload = () => {
       for (const char of GAME_CHARACTERS) {
         const img = new window.Image();
         img.src = char.cardImagePath;
       }
     };
-    const timer = window.setTimeout(preload, 250);
+    const timer = window.setTimeout(preload, 350);
     return () => window.clearTimeout(timer);
   }, []);
 
   return (
-    <Card className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="flex flex-col justify-between gap-4">
+    <Card className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
+      <div className="flex flex-col justify-between gap-5">
         <div>
-          <Badge tone="green">12 Karakter Resmi Flash Peak</Badge>
-          <h2 className="mt-2.5 text-xl font-bold text-[var(--color-ink)] sm:text-2xl">
-            Inspeksi 3D 360° &amp; Mode Hemat 2D
+          <Badge tone="solid">Roster 12 Karakter Flash Peak</Badge>
+          <h2 className="mt-2.5 text-2xl font-extrabold text-[var(--color-ink)] uppercase sm:text-3xl">
+            Inspeksi Karakter 2D &amp; 360°
           </h2>
-          <p className="mt-1.5 text-sm text-[var(--color-ink-muted)]">
-            Pilih salah satu dari 12 karakter Flash Peak di bawah. Gambar
-            karakter ringan agar cepat terbuka; tampilan 3D hanya aktif saat
-            dipilih supaya tetap lancar di semua HP.
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            Pilih karakter di bawah untuk melihat profil potret dan posisinya.
+            Tampilan 3D hanya dimuat saat kamu menekan tombol inspeksi agar
+            halaman tetap ringan di semua HP.
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3">
           {GAME_CHARACTERS.map((char) => {
             const active = char.key === selected;
             return (
@@ -45,10 +44,11 @@ export function HomeSpotlight() {
                 key={char.key}
                 type="button"
                 onClick={() => setSelected(char.key)}
-                className={`flex min-h-[54px] items-center gap-2 rounded-xl border p-2 text-left transition ${
+                aria-pressed={active}
+                className={`flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-lg border p-2 text-left transition-colors ${
                   active
-                    ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)]"
-                    : "border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-border-strong)]"
+                    ? "border-[var(--color-accent)] bg-[var(--color-surface-strong)] text-white shadow-xs"
+                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)]"
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -56,13 +56,17 @@ export function HomeSpotlight() {
                   src={char.faceImagePath}
                   alt={char.name}
                   loading="lazy"
-                  className="h-9 w-9 shrink-0 rounded-lg object-cover"
+                  className="h-9 w-9 shrink-0 rounded-md border border-black/10 bg-[var(--color-surface-subtle)] object-cover"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-[var(--color-ink)]">
-                    {char.name}
-                  </p>
-                  <p className="text-[10px] font-semibold text-[var(--color-ink-muted)]">
+                  <p className="truncate text-xs font-bold">{char.name}</p>
+                  <p
+                    className={`mt-0.5 text-[10px] font-bold tracking-wider uppercase ${
+                      active
+                        ? "text-[var(--color-pitch-signal)]"
+                        : "text-[var(--color-ink-muted)]"
+                    }`}
+                  >
                     {char.primaryPosition}
                   </p>
                 </div>

@@ -7,6 +7,8 @@ import type { ScheduleConfig } from "@/lib/domain/schedule";
 import type { ClubDto } from "@/lib/services/clubs";
 import type { PlayerDto } from "@/lib/services/players";
 import type { SparringDto } from "@/lib/services/sparring";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge, Card, StatTile } from "@/components/ui/primitives";
 import { AdminClubsTab } from "./AdminClubsTab";
 import { AdminPlayersTab } from "./AdminPlayersTab";
@@ -50,44 +52,37 @@ export function AdminDashboardClient({
   }
 
   return (
-    <div className="space-y-6">
+    <Tabs
+      value={tab}
+      onValueChange={(v) =>
+        setTab(v as "players" | "clubs" | "transfer" | "schedules" | "audit")
+      }
+      className="space-y-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ["players", `Pemain (${players.length})`],
-              ["clubs", `Club (${clubs.length})`],
-              ["transfer", "Transfer & Media"],
-              ["schedules", "Jadwal WIB & Sparring"],
-              ["audit", `Riwayat Aktivitas (${auditLogs.length})`],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`min-h-[42px] rounded-xl px-4 text-sm font-bold transition ${
-                tab === key
-                  ? "bg-[var(--color-accent)] text-white"
-                  : "border border-[var(--color-border)] bg-white text-[var(--color-ink-muted)]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <TabsList>
+          <TabsTrigger value="players">Pemain ({players.length})</TabsTrigger>
+          <TabsTrigger value="clubs">Club ({clubs.length})</TabsTrigger>
+          <TabsTrigger value="transfer">Transfer &amp; Media</TabsTrigger>
+          <TabsTrigger value="schedules">Jadwal WIB &amp; Sparring</TabsTrigger>
+          <TabsTrigger value="audit">
+            Riwayat Aktivitas ({auditLogs.length})
+          </TabsTrigger>
+        </TabsList>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={handleLogout}
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-white px-4 text-xs font-bold text-[var(--color-danger)]"
+          className="text-[var(--color-danger)] hover:border-[var(--color-danger)] hover:text-[var(--color-danger)]"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           <span>Keluar Admin</span>
-        </button>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile label="Total Pemain" value={String(players.length)} />
         <StatTile label="Menunggu Verifikasi" value={String(pendingCount)} />
         <StatTile label="Total Club" value={String(clubs.length)} />
@@ -97,22 +92,26 @@ export function AdminDashboardClient({
         />
       </div>
 
-      {tab === "players" ? <AdminPlayersTab players={players} /> : null}
-      {tab === "clubs" ? <AdminClubsTab clubs={clubs} /> : null}
-      {tab === "transfer" ? (
+      <TabsContent value="players">
+        <AdminPlayersTab players={players} />
+      </TabsContent>
+      <TabsContent value="clubs">
+        <AdminClubsTab clubs={clubs} />
+      </TabsContent>
+      <TabsContent value="transfer">
         <AdminTransferMediaTab players={players} clubs={clubs} />
-      ) : null}
-      {tab === "schedules" ? (
+      </TabsContent>
+      <TabsContent value="schedules">
         <AdminSchedulesTab
           sparringSchedule={sparringSchedule}
           transferSchedule={transferSchedule}
           sparrings={sparrings}
         />
-      ) : null}
-      {tab === "audit" ? (
+      </TabsContent>
+      <TabsContent value="audit">
         <Card className="space-y-2.5">
-          <h2 className="text-base font-bold text-[var(--color-ink)]">
-            Riwayat Aktivitas Terbaru (audit_logs)
+          <h2 className="text-xl font-extrabold text-[var(--color-ink)] uppercase">
+            Riwayat Aktivitas Terbaru
           </h2>
           {auditLogs.length === 0 ? (
             <p className="text-sm text-[var(--color-ink-muted)]">
@@ -130,14 +129,18 @@ export function AdminDashboardClient({
                     <span>{log.summary}</span>
                   </div>
                   <span className="font-mono-num text-xs text-[var(--color-ink-muted)]">
-                    {new Date(log.createdAt).toLocaleString("id-ID")}
+                    {log.actor} •{" "}
+                    {new Date(log.createdAt).toLocaleString("id-ID", {
+                      timeZone: "Asia/Jakarta",
+                    })}{" "}
+                    WIB
                   </span>
                 </li>
               ))}
             </ul>
           )}
         </Card>
-      ) : null}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }

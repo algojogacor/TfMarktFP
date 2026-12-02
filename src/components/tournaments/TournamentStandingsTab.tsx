@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { Award, Medal, Trophy } from "lucide-react";
 import type { TournamentDetailDto } from "@/lib/services/tournaments-core";
+import { BorderBeam } from "@/components/magicui/border-beam";
+import { ShineBorder } from "@/components/magicui/shine-border";
 import { Badge, Card } from "@/components/ui/primitives";
 import { TournamentStandingsTable } from "./TournamentStandingsTable";
 
@@ -36,40 +38,55 @@ export function TournamentStandingsTab({
 
   return (
     <div className="space-y-6">
+      {/* Celebratory Podium Banner — MagicUI BorderBeam + ShineBorder reserved for champions */}
       {tournament.podium ? (
-        <Card className="border-[var(--color-accent)] bg-gradient-to-r from-[var(--color-surface-strong)] to-[#14532d] text-white">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="pitch-scoreboard relative overflow-hidden rounded-2xl border border-[#e6b447]/60 p-6 shadow-[var(--shadow-gold)]">
+          <ShineBorder
+            borderWidth={1.5}
+            duration={10}
+            shineColor={["#e6b447", "#7be35c", "#f6d57a"]}
+          />
+          <BorderBeam
+            size={140}
+            duration={7}
+            colorFrom="#e6b447"
+            colorTo="#7be35c"
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-5">
             <div>
-              <p className="text-xs font-bold tracking-wider text-[#9ee5ba] uppercase">
-                Hasil Akhir Turnamen
-              </p>
-              <h2 className="mt-1 flex items-center gap-2 text-xl font-bold sm:text-2xl">
-                <Trophy className="h-6 w-6 text-[#facc15]" aria-hidden="true" />
-                <span>Juara 1: {tournament.podium.champion}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#e6b447]/20 px-2 py-0.5 text-[11px] font-bold tracking-[0.14em] text-[#f6d57a] uppercase">
+                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Hasil Akhir Turnamen</span>
+              </span>
+              <h2 className="mt-2 text-3xl leading-none font-extrabold tracking-wide text-white uppercase sm:text-4xl">
+                Juara 1: {tournament.podium.champion}
               </h2>
             </div>
+
             <div className="flex flex-wrap gap-3 text-xs">
-              <div className="rounded-xl bg-white/10 px-3.5 py-2">
-                <p className="flex items-center gap-1 text-[#c7edd6]">
-                  <Medal className="h-3.5 w-3.5" /> Runner-Up
+              <div className="rounded-lg border border-white/15 bg-white/8 px-4 py-2.5">
+                <p className="flex items-center gap-1 text-[10px] font-bold tracking-[0.1em] text-[#d1d9e0] uppercase">
+                  <Medal className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Runner-Up</span>
                 </p>
-                <p className="mt-0.5 text-sm font-bold">
+                <p className="font-display-score mt-1 text-xl leading-none font-bold text-white uppercase">
                   {tournament.podium.runnerUp}
                 </p>
               </div>
               {tournament.podium.thirdPlace ? (
-                <div className="rounded-xl bg-white/10 px-3.5 py-2">
-                  <p className="flex items-center gap-1 text-[#c7edd6]">
-                    <Award className="h-3.5 w-3.5" /> Juara 3
+                <div className="rounded-lg border border-white/15 bg-white/8 px-4 py-2.5">
+                  <p className="flex items-center gap-1 text-[10px] font-bold tracking-[0.1em] text-[#f1c4a3] uppercase">
+                    <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Juara 3</span>
                   </p>
-                  <p className="mt-0.5 text-sm font-bold">
+                  <p className="font-display-score mt-1 text-xl leading-none font-bold text-white uppercase">
                     {tournament.podium.thirdPlace}
                   </p>
                 </div>
               ) : null}
             </div>
           </div>
-        </Card>
+        </div>
       ) : null}
 
       {tournament.format === "liga" ? (
@@ -85,7 +102,7 @@ export function TournamentStandingsTab({
                 aria-label="Filter klasemen grup"
                 value={groupFilter}
                 onChange={(e) => setGroupFilter(e.target.value)}
-                className="min-h-[40px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-xs font-bold"
+                className="min-h-[40px] rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-xs font-bold text-[var(--color-ink)]"
               >
                 <option value="ALL">
                   Tampilkan Semua Grup ({tournament.groupStandings.length})
@@ -99,12 +116,13 @@ export function TournamentStandingsTab({
             </div>
           ) : null}
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-5 lg:grid-cols-2">
             {visibleGroups.map((g) => (
               <TournamentStandingsTable
                 key={g.groupName}
                 title={`Klasemen ${g.groupName}`}
                 rows={g.rows}
+                qualifyTop={2}
               />
             ))}
           </div>
@@ -120,14 +138,14 @@ export function TournamentStandingsTab({
 
       {knockoutRounds.length > 0 ? (
         <div className="space-y-4">
-          <h3 className="text-base font-bold text-[var(--color-ink)]">
+          <h3 className="text-2xl font-extrabold text-[var(--color-ink)] uppercase">
             Bagan Babak Gugur
           </h3>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {knockoutRounds.map(([roundName, roundMatches]) => (
-              <Card key={roundName} className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-[var(--color-accent)] uppercase">
+              <Card key={roundName} className="space-y-3 p-4">
+                <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2">
+                  <p className="font-display-score text-base font-extrabold tracking-wide text-[var(--color-accent-strong)] uppercase">
                     {roundName}
                   </p>
                   <Badge tone="neutral">{roundMatches.length} laga</Badge>
@@ -136,19 +154,21 @@ export function TournamentStandingsTab({
                   {roundMatches.map((m) => (
                     <div
                       key={m.id}
-                      className="rounded-lg bg-[var(--color-surface-subtle)] px-3 py-2"
+                      className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)]/75 px-3 py-2"
                     >
-                      <div className="flex items-center justify-between gap-2 font-semibold">
-                        <span className="truncate">{m.homeTeam}</span>
-                        <span className="font-mono-num shrink-0 font-bold text-[var(--color-accent-strong)]">
+                      <div className="flex items-center justify-between gap-2 font-bold">
+                        <span className="truncate text-[var(--color-ink)]">
+                          {m.homeTeam}
+                        </span>
+                        <span className="font-mono-num shrink-0 rounded-[4px] bg-[var(--color-surface-strong)] px-2 py-0.5 text-[11px] font-bold text-white">
                           {m.isBye ? "BYE" : `${m.homeGoals} - ${m.awayGoals}`}
                         </span>
-                        <span className="truncate text-right">
+                        <span className="truncate text-right text-[var(--color-ink)]">
                           {m.awayTeam}
                         </span>
                       </div>
                       {m.penaltiesWinner ? (
-                        <p className="mt-0.5 text-center text-[11px] text-[var(--color-ink-muted)]">
+                        <p className="mt-1 text-center text-[11px] font-semibold text-[var(--color-ink-muted)]">
                           Penalti: {m.penaltiesWinner}
                         </p>
                       ) : null}

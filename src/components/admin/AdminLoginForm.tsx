@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, ErrorState } from "@/components/ui/primitives";
 
 export function AdminLoginForm() {
@@ -34,42 +36,38 @@ export function AdminLoginForm() {
   }
 
   return (
-    <Card className="mx-auto max-w-md">
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+    <Card className="mx-auto max-w-md overflow-hidden p-0">
+      <div className="pitch-scoreboard flex items-center gap-3.5 px-6 py-5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[var(--color-pitch-signal)]">
           <Shield className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-[var(--color-ink)]">
-            Masuk Panel Admin
+          <h1 className="text-2xl leading-none font-extrabold text-white uppercase">
+            Panel Pengelola
           </h1>
-          <p className="text-xs text-[var(--color-ink-muted)]">
+          <p className="mt-1 text-xs text-[var(--color-ink-inverse-muted)]">
             Masukkan PIN Admin untuk mengakses panel pengelolaan.
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4 p-6">
         {error ? <ErrorState message={error} /> : null}
-        <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+        <label className="block text-xs font-bold tracking-wide text-[var(--color-ink-muted)] uppercase">
           PIN Admin
-          <input
+          <Input
             type="password"
             required
             autoComplete="current-password"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
             placeholder="Masukkan PIN Admin"
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-ink)]"
+            className="mt-1.5"
           />
         </label>
-        <button
-          type="submit"
-          disabled={loading}
-          className="min-h-[46px] w-full rounded-xl bg-[var(--color-accent)] px-4 text-sm font-bold text-white transition hover:bg-[var(--color-accent-strong)] disabled:opacity-60"
-        >
+        <Button type="submit" size="lg" disabled={loading} className="w-full">
           {loading ? "Memverifikasi..." : "Masuk Admin"}
-        </button>
+        </Button>
       </form>
     </Card>
   );

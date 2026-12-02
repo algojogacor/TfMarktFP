@@ -1,35 +1,81 @@
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
 :root {
+  /* Typography — Scoreboard Display + Crisp Body + Tabular Data Mono */
   --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
-  --color-bg: #f6f9f7;
+  /* Stadium Pitch & Chalk Palette (earthy turf green, NOT generic SaaS mint) */
+  --color-bg: #f4f5f0;
   --color-surface: #ffffff;
-  --color-surface-subtle: #edf5f0;
-  --color-surface-strong: #0c3b24;
+  --color-surface-subtle: #ecefe6;
+  --color-surface-strong: #102418;
+  --color-pitch-mid: #173623;
 
-  --color-ink: #0e1f16;
-  --color-ink-muted: #476052;
-  --color-ink-inverse: #f7fbf8;
+  --color-ink: #111c14;
+  --color-ink-muted: #495b4e;
+  --color-ink-inverse: #f5f7f2;
+  --color-ink-inverse-muted: #b7cbb9;
 
-  --color-border: #d4e3da;
-  --color-border-strong: #b4cebf;
+  --color-border: #d5ddd2;
+  --color-border-strong: #b4c4b0;
 
-  --color-accent: #0f7a43;
-  --color-accent-strong: #0a5e32;
-  --color-accent-soft: #e3f4ea;
-  --color-gold: #b47816;
-  --color-gold-soft: #fef6e4;
+  /* Mowed Pitch Turf Accent */
+  --color-accent: #1b6e2f;
+  --color-accent-strong: #135122;
+  --color-accent-soft: #e4efe3;
+  --color-pitch-signal: #7be35c;
 
-  --color-warning: #b45309;
-  --color-warning-soft: #fef3c7;
-  --color-danger: #c62828;
-  --color-danger-soft: #fde8e8;
+  /* Trophy & Tier Prestige Tokens */
+  --color-gold: #a66f0c;
+  --color-gold-bright: #e6b447;
+  --color-gold-soft: #fcf3db;
+  --color-silver: #52606d;
+  --color-silver-soft: #eef2f5;
+  --color-bronze: #9a4f23;
+  --color-bronze-soft: #fbeee6;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
+  --color-warning: #a1520a;
+  --color-warning-soft: #fef3dc;
+  --color-danger: #bf2626;
+  --color-danger-soft: #fdeaea;
+
+  /* Intentional Radius Hierarchy (never uniform across every element) */
+  --radius-chip: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-card: 1.125rem;
+
+  /* Grounded Editorial Elevation */
   --shadow-card:
-    0 1px 2px rgba(14, 31, 22, 0.05), 0 6px 20px rgba(14, 31, 22, 0.03);
+    0 1px 2px rgba(16, 36, 24, 0.06), 0 8px 24px -12px rgba(16, 36, 24, 0.09);
+  --shadow-lift:
+    0 2px 6px rgba(16, 36, 24, 0.08), 0 14px 28px -12px rgba(16, 36, 24, 0.14);
+  --shadow-gold:
+    0 2px 8px rgba(166, 111, 12, 0.14),
+    0 12px 28px -10px rgba(166, 111, 12, 0.22);
+
+  /* shadcn/ui Semantic Bridge */
+  --background: var(--color-bg);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-accent);
+  --primary-foreground: var(--color-ink-inverse);
+  --secondary: var(--color-surface-subtle);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-surface-subtle);
+  --muted-foreground: var(--color-ink-muted);
+  --accent: var(--color-accent-soft);
+  --accent-foreground: var(--color-accent-strong);
+  --destructive: var(--color-danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-accent);
+  --radius: var(--radius-md);
 }

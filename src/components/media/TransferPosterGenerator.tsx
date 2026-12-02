@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Copy, Download, ExternalLink, Share2 } from "lucide-react";
 import { getCharacterByKey } from "@/lib/domain/characters";
 import type { MediaPostDto } from "@/lib/services/media";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/primitives";
 
 function wrapCanvasText(
@@ -148,78 +149,80 @@ export function TransferPosterGenerator({
   const waShareHref = `https://wa.me/?text=${encodeURIComponent(caption)}`;
 
   return (
-    <Card className="space-y-4 border-[var(--color-border-strong)]">
-      <div>
-        <p className="text-xs font-bold tracking-wider text-[var(--color-accent)] uppercase">
+    <Card className="space-y-4 overflow-hidden border-[var(--color-border-strong)] p-0">
+      <div className="pitch-scoreboard px-5 py-4">
+        <p className="text-[11px] font-bold tracking-[0.14em] text-[var(--color-pitch-signal)] uppercase">
           Bagikan ke TikTok &amp; WhatsApp
         </p>
-        <h2 className="mt-0.5 text-lg font-bold text-[var(--color-ink)]">
+        <h2 className="mt-0.5 text-2xl font-extrabold text-white uppercase">
           Unduh Poster PNG &amp; Salin Caption
         </h2>
       </div>
 
-      <pre className="max-h-48 overflow-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3 text-xs leading-relaxed whitespace-pre-wrap text-[var(--color-ink)]">
-        {caption}
-      </pre>
+      <div className="space-y-4 p-5 pt-1">
+        <pre className="max-h-48 overflow-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3.5 text-xs leading-relaxed whitespace-pre-wrap text-[var(--color-ink)]">
+          {caption}
+        </pre>
 
-      <div className="flex flex-wrap gap-2.5">
-        <button
-          type="button"
-          disabled={generating}
-          onClick={handleDownloadPoster}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--color-accent)] px-4 text-xs font-bold text-white transition hover:bg-[var(--color-accent-strong)]"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          <span>{generating ? "Merender PNG..." : "Unduh Poster PNG"}</span>
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            disabled={generating}
+            onClick={handleDownloadPoster}
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>{generating ? "Merender PNG..." : "Unduh Poster PNG"}</span>
+          </Button>
 
-        <button
-          type="button"
-          onClick={() => handleCopy(caption, "caption")}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--color-border-strong)] bg-white px-4 text-xs font-bold text-[var(--color-ink)]"
-        >
-          {copiedCaption ? (
-            <Check className="h-4 w-4 text-[var(--color-accent)]" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
-          <span>
-            {copiedCaption ? "Caption Disalin" : "Salin Caption TikTok"}
-          </span>
-        </button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleCopy(caption, "caption")}
+          >
+            {copiedCaption ? (
+              <Check className="h-4 w-4 text-[var(--color-accent)]" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+            <span>
+              {copiedCaption ? "Caption Disalin" : "Salin Caption TikTok"}
+            </span>
+          </Button>
 
-        <button
-          type="button"
-          onClick={() => handleCopy(shareUrl, "link")}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-4 text-xs font-bold text-[var(--color-ink)]"
-        >
-          {copiedLink ? (
-            <Check className="h-4 w-4 text-[var(--color-accent)]" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
-          <span>{copiedLink ? "Link Disalin" : "Salin Link"}</span>
-        </button>
+          <Button
+            type="button"
+            variant="subtle"
+            onClick={() => handleCopy(shareUrl, "link")}
+          >
+            {copiedLink ? (
+              <Check className="h-4 w-4 text-[var(--color-accent)]" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+            <span>{copiedLink ? "Link Disalin" : "Salin Link"}</span>
+          </Button>
 
-        <a
-          href={waShareHref}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--color-accent)] bg-[var(--color-accent-soft)] px-4 text-xs font-bold text-[var(--color-accent-strong)]"
-        >
-          <Share2 className="h-4 w-4" aria-hidden="true" />
-          <span>Share WhatsApp</span>
-        </a>
+          <Button asChild variant="outline">
+            <a href={waShareHref} target="_blank" rel="noreferrer">
+              <Share2
+                className="h-4 w-4 text-[var(--color-accent)]"
+                aria-hidden="true"
+              />
+              <span>Share WhatsApp</span>
+            </a>
+          </Button>
 
-        <a
-          href="https://www.tiktok.com/upload"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-white px-4 text-xs font-bold text-[var(--color-ink)]"
-        >
-          <span>Buka TikTok Upload</span>
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
+          <Button asChild variant="ghost">
+            <a
+              href="https://www.tiktok.com/upload"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span>Buka TikTok Upload</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </Button>
+        </div>
       </div>
     </Card>
   );
