@@ -70,13 +70,13 @@ export const GAME_CHARACTERS: readonly GameCharacter[] = [
   buildCharacter("ford", "Ford", "CB", 1009),
   buildCharacter("steffie", "Steffie", "CB", 1012),
   buildCharacter("homer", "Homer", "CM", 1010),
-  buildCharacter("hayato", "Hayato", "CM", null),
-  buildCharacter("moco", "Moco", "CM", null),
+  buildCharacter("hayato", "Hayato", "CM", 1002),
+  buildCharacter("moco", "Moco", "CM", 1008),
   buildCharacter("kelly", "Kelly", "WF", 1004),
-  buildCharacter("tatsuya", "Tatsuya", "WF", null),
+  buildCharacter("tatsuya", "Tatsuya", "WF", 1011),
   buildCharacter("rafael", "Rafael", "ST", 1007),
-  buildCharacter("orion", "Orion", "ST", null),
-  buildCharacter("shirou", "Shirou", "ST", null),
+  buildCharacter("orion", "Orion", "ST", 1001),
+  buildCharacter("shirou", "Shirou", "ST", 1006),
   buildCharacter("maxim", "Maxim", "GK", 1005),
 ] as const;
 

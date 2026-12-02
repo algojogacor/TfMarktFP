@@ -21,6 +21,7 @@ import {
 import { formatRupiah } from "@/lib/domain/pricing";
 import { incrementPageView } from "@/lib/services/analytics";
 import { Badge, Card, StatTile } from "@/components/ui/primitives";
+import { HomeSpotlight } from "@/components/three/HomeSpotlight";
 
 export const dynamic = "force-dynamic";
 
@@ -215,6 +216,8 @@ export default async function HomePage() {
           );
         })}
       </section>
+
+      <HomeSpotlight />
 
       <section className="space-y-4">
         <div className="flex items-center justify-between">

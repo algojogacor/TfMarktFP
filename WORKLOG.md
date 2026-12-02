@@ -4,6 +4,23 @@
 
 ## Log Entries
 
+### 2026-12-02 17:43 — Complete Slice 5: All 12 Flash Peak 3D Characters & Mobile-Safe 360° Inspector
+- **Summary:** Populated all 12 official Flash Peak characters (7 copied read-only from `D:\Projects\web_prime` + 5 newly extracted read-only from `D:\Projects\FlashPeak` with idle animations: Orion, Hayato, Shirou, Moco, Tatsuya), built the lazy-loaded Three.js 360° Character Inspector with strict WebGL disposal and Mode Hemat (2D) fallback, and wired it into Beranda, `/pemain/[id]`, and `/daftar` on branch `feat/3d-character-showcase`.
+- **Changes:**
+  - `public/assets/3d/characters/*.glb` (12 animated GLB models, 750 KB – 1.12 MB each) & `public/assets/characters/*-(card|face).webp` (24 optimized WebPs).
+  - `scripts/extract-extra-characters.py` — Reproducible read-only extraction script for Orion, Hayato, Shirou, Moco, and Tatsuya.
+  - `src/components/three/CharacterViewerCanvas.tsx` — Isolated Three.js scene (`pixelRatio <= 1.75`, adaptive antialias, `OrbitControls`, `AnimationMixer`, `webglcontextlost` recovery, full geometry/material/texture/renderer disposal).
+  - `src/components/three/CharacterShowcase.tsx` & `HomeSpotlight.tsx` — `next/dynamic(..., { ssr: false })` lazy wrapper respecting persistent **Mode Hemat (2D)** toggle.
+  - `src/lib/domain/character-assets.test.ts` — Automated disk presence & mobile size-budget test across all 12 characters.
+- **Skills Used:** `threejs-mobile-guardrails`, `threejs-fundamentals`, `threejs-loaders`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (10 test files, 45/45 tests passed)
+  - `npm run build` — PASS (exit 0; First Load JS remains 111–114 kB because Three.js loads strictly on demand)
+- **Open Risks / Next Steps:**
+  - Proceed to Slice 6 (`feat/transfers-and-media-poster`): atomic transfer execution service, `/media` & `/media/[slug]`, Admin-only media uploads, Canvas PNG Transfer Poster generator, TikTok caption helper, and WhatsApp share.
+
 ### 2026-12-02 17:36 — Complete Slice 4: Players, Clubs, Server-Side Contact Masking, Cloudinary Upload & Admin Panel
 - **Summary:** Implemented the end-to-end Player & Club registry, Ranking leaderboard, always-open player registration with live Aturan A–E valuation preview, Cloudinary signed upload with client-side image compression (< 300 KB) and Admin-only media/video gating, server-side contact masking, and Admin management dashboard on branch `feat/players-and-clubs`.
 - **Changes:**

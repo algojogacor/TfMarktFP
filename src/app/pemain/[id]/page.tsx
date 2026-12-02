@@ -10,6 +10,7 @@ import { COMMUNITY_CONTACT, toWhatsAppUrl } from "@/lib/domain/characters";
 import { formatRupiah } from "@/lib/domain/pricing";
 import { getPlayerById } from "@/lib/services/players";
 import { Badge, Card } from "@/components/ui/primitives";
+import { CharacterShowcase } from "@/components/three/CharacterShowcase";
 
 export const dynamic = "force-dynamic";
 
@@ -54,24 +55,11 @@ export default async function PlayerDetailPage({
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <Card className="space-y-4">
-          <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                player.avatarUrl ??
-                player.character?.cardImagePath ??
-                "/assets/brand/logo.jpg"
-              }
-              alt={player.nick}
-              className="mx-auto h-64 w-auto rounded-lg object-contain"
-            />
-            <p className="mt-2 text-xs font-semibold text-[var(--color-ink-muted)]">
-              Karakter Utama:{" "}
-              <strong className="text-[var(--color-ink)]">
-                {player.character?.name ?? player.characterKey}
-              </strong>
-            </p>
-          </div>
+          <CharacterShowcase
+            characterKey={player.characterKey}
+            customAvatarUrl={player.avatarUrl}
+            heightClass="h-80"
+          />
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
