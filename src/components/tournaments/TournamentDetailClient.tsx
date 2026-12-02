@@ -2,63 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Award, KeyRound, Play, ThumbsUp, Users } from "lucide-react";
-import type { StandingRow } from "@/lib/domain/tournament";
+import { KeyRound, Play, Users } from "lucide-react";
 import type { TournamentDetailDto } from "@/lib/services/tournaments-core";
 import { Badge, Card, ErrorState } from "@/components/ui/primitives";
-
-function StandingsTable({
-  title,
-  rows,
-}: {
-  readonly title: string;
-  readonly rows: readonly StandingRow[];
-}) {
-  if (rows.length === 0) return null;
-  return (
-    <Card className="overflow-x-auto p-0">
-      <div className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-4 py-3">
-        <h3 className="text-sm font-bold text-[var(--color-ink)]">{title}</h3>
-      </div>
-      <table className="w-full min-w-[540px] border-collapse text-left text-xs">
-        <thead>
-          <tr className="border-b border-[var(--color-border)] text-[var(--color-ink-muted)] uppercase">
-            <th className="px-3 py-2">#</th>
-            <th className="px-3 py-2">Tim</th>
-            <th className="px-3 py-2">M</th>
-            <th className="px-3 py-2">W</th>
-            <th className="px-3 py-2">D</th>
-            <th className="px-3 py-2">L</th>
-            <th className="px-3 py-2">GF/GA</th>
-            <th className="px-3 py-2">SG</th>
-            <th className="px-3 py-2">Poin</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[var(--color-border)]">
-          {rows.map((r, i) => (
-            <tr key={r.team}>
-              <td className="font-mono-num px-3 py-2 font-bold">{i + 1}</td>
-              <td className="px-3 py-2 font-bold text-[var(--color-ink)]">
-                {r.team}
-              </td>
-              <td className="font-mono-num px-3 py-2">{r.played}</td>
-              <td className="font-mono-num px-3 py-2">{r.won}</td>
-              <td className="font-mono-num px-3 py-2">{r.drawn}</td>
-              <td className="font-mono-num px-3 py-2">{r.lost}</td>
-              <td className="font-mono-num px-3 py-2">
-                {r.goalsFor}/{r.goalsAgainst}
-              </td>
-              <td className="font-mono-num px-3 py-2">{r.goalDiff}</td>
-              <td className="font-mono-num px-3 py-2 font-bold text-[var(--color-accent-strong)]">
-                {r.points}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
-  );
-}
+import { TournamentStandingsTable } from "./TournamentStandingsTable";
+import { TournamentStatsVoteTab } from "./TournamentStatsVoteTab";
 
 export function TournamentDetailClient({
   tournament,
@@ -74,22 +22,9 @@ export function TournamentDetailClient({
   const [committeeCode, setCommitteeCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-
-  // Team registration
   const [teamName, setTeamName] = useState("");
   const [managerName, setManagerName] = useState("");
   const [teamContact, setTeamContact] = useState("");
-
-  // Stat input
-  const [statNick, setStatNick] = useState("");
-  const [statTeam, setStatTeam] = useState(tournament.teams[0]?.name ?? "");
-  const [goals, setGoals] = useState(1);
-  const [assists, setAssists] = useState(0);
-  const [saves, setSaves] = useState(0);
-
-  // Vote input
-  const [voteNick, setVoteNick] = useState("");
-  const [voteTeam, setVoteTeam] = useState(tournament.teams[0]?.name ?? "");
 
   async function callPatch(payload: Record<string, unknown>, okMsg: string) {
     setError(null);
@@ -151,8 +86,7 @@ export function TournamentDetailClient({
     );
   }
 
-  async function handleVote(e: FormEvent) {
-    e.preventDefault();
+  async function handleVote(playerNick: string, teamNameVal: string) {
     setError(null);
     setInfo(null);
     let token = "";
@@ -170,8 +104,8 @@ export function TournamentDetailClient({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        playerNick: voteNick,
-        teamName: voteTeam,
+        playerNick,
+        teamName: teamNameVal,
         voterToken: token,
       }),
     });
@@ -180,8 +114,7 @@ export function TournamentDetailClient({
       setError(data.error ?? "Voting gagal.");
       return;
     }
-    setInfo(`Suara untuk ${voteNick} berhasil tercatat!`);
-    setVoteNick("");
+    setInfo(`Suara untuk ${playerNick} berhasil tercatat!`);
     router.refresh();
   }
 
@@ -273,8 +206,9 @@ export function TournamentDetailClient({
               </form>
             ) : (
               <p className="mt-3 text-xs text-[var(--color-ink-muted)]">
-                Pendaftaran ditutup karena turnamen sudah berstatus{" "}
-                <strong>{tournament.status}</strong>.
+                Pendaftaran ditutup (status:{" "}
+                <strong>{tournament.status}</strong>
+                ).
               </p>
             )}
           </Card>
@@ -445,17 +379,17 @@ export function TournamentDetailClient({
         <div className="space-y-6">
           {tournament.format === "rrko" ? (
             <div className="grid gap-6 lg:grid-cols-2">
-              <StandingsTable
+              <TournamentStandingsTable
                 title="Klasemen Grup A"
                 rows={tournament.groupAStandings}
               />
-              <StandingsTable
+              <TournamentStandingsTable
                 title="Klasemen Grup B"
                 rows={tournament.groupBStandings}
               />
             </div>
           ) : (
-            <StandingsTable
+            <TournamentStandingsTable
               title="Klasemen & Statistik Tim"
               rows={tournament.standings}
             />
@@ -464,157 +398,11 @@ export function TournamentDetailClient({
       ) : null}
 
       {tab === "stats" ? (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="space-y-4">
-            <h2 className="flex items-center gap-2 text-base font-bold">
-              <Award className="h-4 w-4 text-[var(--color-accent)]" />
-              <span>Input Statistik Pemain (Panitia)</span>
-            </h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void callPatch(
-                  {
-                    action: "stat",
-                    matchId: null,
-                    playerNick: statNick,
-                    teamName: statTeam,
-                    goals,
-                    assists,
-                    saves,
-                  },
-                  "Statistik pemain tersimpan!"
-                );
-              }}
-              className="space-y-3"
-            >
-              <div className="grid grid-cols-2 gap-2.5">
-                <input
-                  required
-                  value={statNick}
-                  onChange={(e) => setStatNick(e.target.value)}
-                  placeholder="Nick Pemain *"
-                  className="min-h-[40px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-xs"
-                />
-                <input
-                  required
-                  value={statTeam}
-                  onChange={(e) => setStatTeam(e.target.value)}
-                  placeholder="Nama Tim *"
-                  className="min-h-[40px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-xs"
-                />
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <label className="text-xs font-semibold">
-                  Gol
-                  <input
-                    type="number"
-                    min={0}
-                    value={goals}
-                    onChange={(e) => setGoals(Number(e.target.value))}
-                    className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
-                  />
-                </label>
-                <label className="text-xs font-semibold">
-                  Assist
-                  <input
-                    type="number"
-                    min={0}
-                    value={assists}
-                    onChange={(e) => setAssists(Number(e.target.value))}
-                    className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
-                  />
-                </label>
-                <label className="text-xs font-semibold">
-                  Save (GK)
-                  <input
-                    type="number"
-                    min={0}
-                    value={saves}
-                    onChange={(e) => setSaves(Number(e.target.value))}
-                    className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
-                  />
-                </label>
-              </div>
-              <button
-                type="submit"
-                className="min-h-[40px] w-full rounded-xl bg-[var(--color-surface-strong)] text-xs font-bold text-white"
-              >
-                Simpan Statistik
-              </button>
-            </form>
-
-            <div className="space-y-3 border-t border-[var(--color-border)] pt-4 text-xs">
-              <p className="font-bold text-[var(--color-accent)] uppercase">
-                Top Scorer / Assist / Best GK
-              </p>
-              {tournament.leaderboards.topScorers.slice(0, 5).map((s, idx) => (
-                <div
-                  key={`${s.playerNick}-${s.teamName}`}
-                  className="flex justify-between rounded-lg bg-[var(--color-surface-subtle)] px-3 py-2"
-                >
-                  <span>
-                    {idx + 1}. <strong>{s.playerNick}</strong> ({s.teamName})
-                  </span>
-                  <span className="font-mono-num font-bold">
-                    {s.goals}G • {s.assists}A • {s.saves}S
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card className="space-y-4">
-            <h2 className="flex items-center gap-2 text-base font-bold">
-              <ThumbsUp className="h-4 w-4 text-[var(--color-accent)]" />
-              <span>Voting Best Player (1 Pemilih = 1 Suara)</span>
-            </h2>
-            <form onSubmit={handleVote} className="space-y-3">
-              <input
-                required
-                value={voteNick}
-                onChange={(e) => setVoteNick(e.target.value)}
-                placeholder="Nick Pemain Pilihan Anda *"
-                className="min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm"
-              />
-              <input
-                required
-                value={voteTeam}
-                onChange={(e) => setVoteTeam(e.target.value)}
-                placeholder="Asal Tim *"
-                className="min-h-[40px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm"
-              />
-              <button
-                type="submit"
-                className="min-h-[42px] w-full rounded-xl bg-[var(--color-accent)] text-sm font-bold text-white"
-              >
-                Kirim Suara Best Player
-              </button>
-            </form>
-
-            <div className="space-y-2 border-t border-[var(--color-border)] pt-4 text-xs">
-              {tournament.leaderboards.bestPlayerVotes.length === 0 ? (
-                <p className="text-[var(--color-ink-muted)]">
-                  Belum ada suara masuk.
-                </p>
-              ) : (
-                tournament.leaderboards.bestPlayerVotes.map((v, i) => (
-                  <div
-                    key={`${v.playerNick}-${v.teamName}`}
-                    className="flex justify-between rounded-lg bg-[var(--color-surface-subtle)] px-3 py-2"
-                  >
-                    <span>
-                      {i + 1}. <strong>{v.playerNick}</strong> ({v.teamName})
-                    </span>
-                    <span className="font-mono-num font-bold text-[var(--color-accent-strong)]">
-                      {v.votes} suara
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </Card>
-        </div>
+        <TournamentStatsVoteTab
+          tournament={tournament}
+          onSaveStat={callPatch}
+          onVote={handleVote}
+        />
       ) : null}
     </div>
   );

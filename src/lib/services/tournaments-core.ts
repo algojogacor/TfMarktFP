@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { asc, desc, eq } from "drizzle-orm";
+import type { z } from "zod";
 import type { AppDb } from "@/db/client";
 import {
-  appSettings,
   mediaPosts,
   tournamentMatches,
   tournamentPlayerStats,
@@ -11,7 +11,7 @@ import {
   tournamentVotes,
   tournaments,
 } from "@/db/schema";
-import { hashSecret, verifySecret } from "@/lib/auth/crypto";
+import { hashSecret } from "@/lib/auth/crypto";
 import {
   calculateStandings,
   computeLeaderboards,
@@ -20,13 +20,17 @@ import {
   type TournamentFormat,
   type TournamentLeaderboards,
 } from "@/lib/domain/tournament";
-import type { z } from "zod";
 import type { tournamentCreateSchema } from "@/lib/validators/tournament";
 import { recordAuditLog } from "./analytics";
 import { ServiceError } from "./http";
-import { slugify } from "./players";
+import { slugify } from "./players-dto";
+import { verifyMasterCommitteeCode } from "./tournaments-auth";
 
-const MASTER_CODE_SETTING_KEY = "master_committee_code_hash";
+export {
+  assertCanManageTournament,
+  setMasterCommitteeCode,
+  verifyMasterCommitteeCode,
+} from "./tournaments-auth";
 
 export interface TournamentSummaryDto {
   readonly id: string;
@@ -68,85 +72,6 @@ export interface TournamentDetailDto extends TournamentSummaryDto {
   readonly groupAStandings: readonly StandingRow[];
   readonly groupBStandings: readonly StandingRow[];
   readonly leaderboards: TournamentLeaderboards;
-}
-
-export async function setMasterCommitteeCode(
-  db: AppDb,
-  plainCode: string
-): Promise<void> {
-  if (plainCode.trim().length < 4) {
-    throw new ServiceError(
-      400,
-      "INVALID_CODE",
-      "Kode Panitia Master minimal 4 karakter."
-    );
-  }
-  const now = new Date();
-  const payload = JSON.stringify({ hash: hashSecret(plainCode.trim()) });
-  await db
-    .insert(appSettings)
-    .values({
-      key: MASTER_CODE_SETTING_KEY,
-      valueJson: payload,
-      updatedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: appSettings.key,
-      set: { valueJson: payload, updatedAt: now },
-    });
-  await recordAuditLog(db, {
-    category: "Admin",
-    actor: "Admin",
-    summary: "Admin memperbarui Kode Panitia Master turnamen.",
-  });
-}
-
-export async function verifyMasterCommitteeCode(
-  db: AppDb,
-  plainCode: string | null | undefined
-): Promise<boolean> {
-  if (!plainCode) return false;
-  const rows = await db
-    .select()
-    .from(appSettings)
-    .where(eq(appSettings.key, MASTER_CODE_SETTING_KEY))
-    .limit(1);
-  if (!rows[0]) return false;
-  try {
-    const parsed = JSON.parse(rows[0].valueJson) as { hash?: string };
-    return Boolean(parsed.hash && verifySecret(plainCode.trim(), parsed.hash));
-  } catch {
-    return false;
-  }
-}
-
-export async function assertCanManageTournament(
-  db: AppDb,
-  tournamentId: string,
-  isAdmin: boolean,
-  committeeCode: string | null | undefined
-) {
-  const rows = await db
-    .select()
-    .from(tournaments)
-    .where(eq(tournaments.id, tournamentId))
-    .limit(1);
-  const trn = rows[0];
-  if (!trn) {
-    throw new ServiceError(404, "NOT_FOUND", "Turnamen tidak ditemukan.");
-  }
-  if (isAdmin) return trn;
-  if (
-    committeeCode &&
-    verifySecret(committeeCode.trim(), trn.committeeCodeHash)
-  ) {
-    return trn;
-  }
-  throw new ServiceError(
-    403,
-    "FORBIDDEN",
-    "Diperlukan sesi Admin atau Kode Panitia turnamen yang valid."
-  );
 }
 
 export async function listTournaments(
@@ -302,29 +227,12 @@ export async function getTournamentDetail(
   }));
 
   const teamNames = teams.map((t) => t.name);
-  const standings =
-    teamNames.length >= 2 ? calculateStandings(teamNames, matchInputs) : [];
   const groupATeams = teams
     .filter((t) => t.groupName === "Grup A")
     .map((t) => t.name);
   const groupBTeams = teams
     .filter((t) => t.groupName === "Grup B")
     .map((t) => t.name);
-
-  const groupAStandings =
-    groupATeams.length >= 2
-      ? calculateStandings(
-          groupATeams,
-          matchInputs.filter((m) => m.roundName === "Grup A")
-        )
-      : [];
-  const groupBStandings =
-    groupBTeams.length >= 2
-      ? calculateStandings(
-          groupBTeams,
-          matchInputs.filter((m) => m.roundName === "Grup B")
-        )
-      : [];
 
   const voteMap = new Map<
     string,
@@ -333,27 +241,14 @@ export async function getTournamentDetail(
   for (const v of votes) {
     const key = `${v.playerNick.toLowerCase()}::${v.teamName.toLowerCase()}`;
     const existing = voteMap.get(key);
-    if (existing) {
-      existing.votes += 1;
-    } else {
+    if (existing) existing.votes += 1;
+    else
       voteMap.set(key, {
         playerNick: v.playerNick,
         teamName: v.teamName,
         votes: 1,
       });
-    }
   }
-
-  const leaderboards = computeLeaderboards(
-    stats.map((s) => ({
-      playerNick: s.playerNick,
-      teamName: s.teamName,
-      goals: s.goals,
-      assists: s.assists,
-      saves: s.saves,
-    })),
-    Array.from(voteMap.values())
-  );
 
   return {
     id: trn.id,
@@ -384,9 +279,31 @@ export async function getTournamentDetail(
       isBye: m.isBye,
       status: m.status === "Selesai" ? "Selesai" : "Jadwal",
     })),
-    standings,
-    groupAStandings,
-    groupBStandings,
-    leaderboards,
+    standings:
+      teamNames.length >= 2 ? calculateStandings(teamNames, matchInputs) : [],
+    groupAStandings:
+      groupATeams.length >= 2
+        ? calculateStandings(
+            groupATeams,
+            matchInputs.filter((m) => m.roundName === "Grup A")
+          )
+        : [],
+    groupBStandings:
+      groupBTeams.length >= 2
+        ? calculateStandings(
+            groupBTeams,
+            matchInputs.filter((m) => m.roundName === "Grup B")
+          )
+        : [],
+    leaderboards: computeLeaderboards(
+      stats.map((s) => ({
+        playerNick: s.playerNick,
+        teamName: s.teamName,
+        goals: s.goals,
+        assists: s.assists,
+        saves: s.saves,
+      })),
+      Array.from(voteMap.values())
+    ),
   };
 }
