@@ -21,17 +21,54 @@ OUT_3D = PROJECT_ROOT / "public" / "assets" / "3d" / "characters"
 OUT_2D = PROJECT_ROOT / "public" / "assets" / "characters"
 FLASHPEAK_ROOT = Path(os.environ.get("FLASHPEAK_ROOT", r"D:\Projects\FlashPeak"))
 WEB_PRIME_EXTRACTOR = Path(r"D:\Projects\web_prime\scripts\prepare-3d-assets.py")
-PREVIEW_DIR = Path(
-    r"D:\Projects\web_prime\docs\asset-audit\asset-previews\characters"
-)
 
 EXTRA_SPECS: list[dict[str, Any]] = [
-    {"key": "orion", "id": "1001", "name": "Orion", "idle_clip": "MAX_PRV_001_MAL_Orion_idle"},
-    {"key": "hayato", "id": "1002", "name": "Hayato", "idle_clip": "MAX_PRV_001_MAL_Hayato_idle"},
-    {"key": "shirou", "id": "1006", "name": "Shirou", "idle_clip": "MAX_PRV_001_MAL_Shirou_idle"},
-    {"key": "moco", "id": "1008", "name": "Moco", "idle_clip": "MAX_PRV_001_MAL_Moco_idle"},
-    {"key": "tatsuya", "id": "1011", "name": "Tatsuya", "idle_clip": "Lobby_FP_Common_Idle_008"},
+    {
+        "key": "orion",
+        "id": "1001",
+        "name": "Orion",
+        "idle_clip": "MAX_PRV_001_MAL_Orion_idle",
+        "card_sprite": "UI_FPCard_1001_Orion",
+        "face_sprite": "UI_Icon_Face_Orion",
+    },
+    {
+        "key": "hayato",
+        "id": "1002",
+        "name": "Hayato",
+        "idle_clip": "MAX_PRV_001_MAL_Hayato_idle",
+        "card_sprite": "UI_FPCard_1002_Hayato",
+        "face_sprite": "UI_Icon_Face_Hayato",
+    },
+    {
+        "key": "shirou",
+        "id": "1006",
+        "name": "Shirou",
+        "idle_clip": "MAX_PRV_001_MAL_Shirou_idle",
+        "card_sprite": "UI_FPCard_1006_ShiRou",
+        "face_sprite": "UI_Icon_Face_Shirou",
+    },
+    {
+        "key": "moco",
+        "id": "1008",
+        "name": "Moco",
+        "idle_clip": "MAX_PRV_001_MAL_Moco_idle",
+        "card_sprite": "UI_FPCard_1008_Moco",
+        "face_sprite": "UI_Icon_Face_Moco",
+    },
+    {
+        "key": "tatsuya",
+        "id": "1013",
+        "name": "Tatsuya",
+        "idle_clip": "Lobby_FP_Common_Idle_008",
+        "card_sprite": "UI_FPCard_1013_Tatsuya",
+        "face_sprite": "UI_Icon_Face_Tatsuya",
+    },
 ]
+
+
+def _render_key_tuple(rdk: Any) -> tuple[tuple[int, int, int, int], int]:
+    g = rdk[0]
+    return ((g.data_0_, g.data_1_, g.data_2_, g.data_3_), rdk[1])
 
 
 def extract_3d_models() -> None:
@@ -82,27 +119,74 @@ def extract_3d_models() -> None:
 
 def extract_2d_portraits() -> None:
     OUT_2D.mkdir(parents=True, exist_ok=True)
+    yoo_dir = FLASHPEAK_ROOT / "extracted_base" / "assets" / "yoo" / "Default"
+    bundles = [
+        *glob.glob(str(yoo_dir / "*fpcard*.bundle")),
+        *glob.glob(str(yoo_dir / "*playeravatar*.bundle")),
+    ]
+    env = UnityPy.load(*bundles)
+
+    render_lookup: dict[tuple[tuple[int, int, int, int], int], Any] = {}
+    sprites_by_name: dict[str, Any] = {}
+    tex_cache: dict[int, Image.Image] = {}
+
+    for obj in env.objects:
+        if obj.type.name == "SpriteAtlas":
+            sa = obj.read()
+            for k, v in sa.m_RenderDataMap:
+                render_lookup[_render_key_tuple(k)] = v
+        elif obj.type.name == "Sprite":
+            sp = obj.read()
+            sprites_by_name[sp.m_Name] = sp
+
+    def slice_sprite(sprite_name: str) -> Image.Image:
+        sp = sprites_by_name.get(sprite_name)
+        if sp is None:
+            raise RuntimeError(f"Sprite not found in FlashPeak bundles: {sprite_name}")
+        rd = render_lookup.get(_render_key_tuple(sp.m_RenderDataKey))
+        if rd is None:
+            raise RuntimeError(f"SpriteAtlasData missing for {sprite_name}")
+        tex_reader = rd.texture
+        if tex_reader.path_id not in tex_cache:
+            tex = tex_reader.read()
+            tex_cache[tex_reader.path_id] = tex.image.convert("RGBA")
+        atlas_img = tex_cache[tex_reader.path_id]
+        rect = rd.textureRect
+        left = int(round(rect.x))
+        right = int(round(rect.x + rect.width))
+        # Unity Texture2D origin is bottom-left; convert to PIL top-left origin
+        top = int(round(atlas_img.height - rect.y - rect.height))
+        bottom = int(round(atlas_img.height - rect.y))
+        cropped = atlas_img.crop((left, top, right, bottom))
+
+        rot = (rd.settingsRaw >> 2) & 0xF
+        if rot == 2:
+            cropped = cropped.transpose(Image.Transpose.ROTATE_90)
+        elif rot == 3:
+            cropped = cropped.transpose(Image.Transpose.ROTATE_180)
+        elif rot == 4:
+            cropped = cropped.transpose(Image.Transpose.ROTATE_270)
+        return cropped
+
     for item in EXTRA_SPECS:
         key = item["key"]
-        card_src = next(
-            p
-            for p in [
-                PREVIEW_DIR / f"fp_{key}_3d.png",
-                PREVIEW_DIR / f"fp_{key}.png",
-                PREVIEW_DIR / f"fp_{key}.jpg",
-                PREVIEW_DIR / f"icon_ui_icon_face_{key}.png",
-            ]
-            if p.exists()
-        )
-        card_img = Image.open(card_src).convert("RGBA")
-        card_img.thumbnail((512, 512), Image.Resampling.LANCZOS)
-        card_img.save(OUT_2D / f"{key}-card.webp", "WEBP", quality=82, method=6)
+        card_img = slice_sprite(item["card_sprite"])
+        if card_img.size != (450, 450):
+            card_img = card_img.resize((450, 450), Image.Resampling.LANCZOS)
+        card_out = OUT_2D / f"{key}-card.webp"
+        card_img.save(card_out, "WEBP", quality=86, method=4)
 
-        face_img = Image.open(PREVIEW_DIR / f"icon_ui_icon_face_{key}.png").convert("RGBA")
-        face_img.thumbnail((128, 128), Image.Resampling.LANCZOS)
-        face_img.save(OUT_2D / f"{key}-face.webp", "WEBP", quality=82, method=6)
+        face_img = slice_sprite(item["face_sprite"])
+        if face_img.size != (100, 100):
+            face_img = face_img.resize((100, 100), Image.Resampling.LANCZOS)
+        face_out = OUT_2D / f"{key}-face.webp"
+        face_img.save(face_out, "WEBP", quality=86, method=4)
+
+        print(
+            f"[2D NATIVE OK] {item['name']:8s} -> card={card_out.stat().st_size/1024:.1f} KB, "
+            f"face={face_out.stat().st_size/1024:.1f} KB"
+        )
 
 
 if __name__ == "__main__":
-    extract_3d_models()
     extract_2d_portraits()

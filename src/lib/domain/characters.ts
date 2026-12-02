@@ -73,7 +73,7 @@ export const GAME_CHARACTERS: readonly GameCharacter[] = [
   buildCharacter("hayato", "Hayato", "CM", 1002),
   buildCharacter("moco", "Moco", "CM", 1008),
   buildCharacter("kelly", "Kelly", "WF", 1004),
-  buildCharacter("tatsuya", "Tatsuya", "WF", 1011),
+  buildCharacter("tatsuya", "Tatsuya", "WF", 1013),
   buildCharacter("rafael", "Rafael", "ST", 1007),
   buildCharacter("orion", "Orion", "ST", 1001),
   buildCharacter("shirou", "Shirou", "ST", 1006),

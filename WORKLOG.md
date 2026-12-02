@@ -4,6 +4,21 @@
 
 ## Log Entries
 
+### 2026-12-02 19:58 — Fix 5 Remaining Character 2D Cutouts Using Native Unity SpriteAtlas Extraction
+- **Summary:** Replaced fallback preview images for `orion`, `hayato`, `shirou`, `moco`, and `tatsuya` with authentic 450×450 transparent RGBA `UI_FPCard_*` cutouts and 100×100 `UI_Icon_Face_*` portraits sliced directly from Flash Peak's native `FPCard` and `PlayerAvatar` Unity SpriteAtlases (`D:\Projects\FlashPeak`, read-only), and corrected Tatsuya's game ID (`1013`).
+- **Changes:**
+  - `scripts/extract-extra-characters.py` — Cross-bundle `SpriteAtlas.m_RenderDataMap` slicer using `m_RenderDataKey` and bottom-left-to-top-left coordinate conversion.
+  - `public/assets/characters/(orion|hayato|shirou|moco|tatsuya)-(card|face).webp` — Clean transparent native WebP cutouts (32–38 KB cards, 4.8–6.1 KB faces).
+  - `src/lib/domain/characters.ts` — Updated Tatsuya's official game ID to `1013` (also added `1001`, `1002`, `1006`, `1008` in Slice 5).
+- **Skills Used:** `threejs-mobile-guardrails`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (14 test files, 53/53 tests passed)
+  - `npm run build` — PASS (exit 0)
+- **Open Risks / Next Steps:**
+  - All 12 characters now share identical native transparent cutout quality from the game's asset bundles.
+
 ### 2026-12-02 18:50 — Expand Idempotent Seed Script Across All 12 Characters & Subsystems
 - **Summary:** Expanded `scripts/seed.ts` (split cleanly with `scripts/seed-data.ts`) to populate realistic, idempotent demo data across every subsystem (4 clubs, 12 players covering all 12 characters + Tiers E–SS + Free Agents + 1 pending verification, 2 Aturan A–E exact transfers, 4 media posts, 3 sparring listings, 2 tournaments with rosters/matches/stats/votes, default WIB schedules, master code, initial analytics, and audit logs) and executed `npm run db:seed` against local `local.db`.
 - **Changes:**
