@@ -4,6 +4,22 @@
 
 ## Log Entries
 
+### 2026-12-02 21:55 — Configure Production-Linked .env, Migrate Turso Cloud & Auto-Load Env in Seed
+- **Summary:** Configured the gitignored `.env` file with Turso Cloud (`aws-ap-southeast-1`), Cloudinary (`q38mwugt`), a fresh `ADMIN_AUTH_SECRET`, and salted `scrypt` `ADMIN_PIN_HASH`; applied all 14 tables cleanly to Turso Cloud via `npm run db:migrate`; and updated `scripts/seed.ts` to auto-load `.env`/`.env.local` via Node's built-in `process.loadEnvFile`.
+- **Changes:**
+  - `.env` (untracked, strictly gitignored) — Populated Turso, Cloudinary, `NEXT_PUBLIC_SITE_URL`, `ADMIN_AUTH_SECRET`, and `ADMIN_PIN_HASH`.
+  - `scripts/seed.ts` — Auto-loads `.env` / `.env.local` when present before opening the Drizzle client.
+- **Skills Used:** `turso-cloudinary-patterns`, `sharp-edges`, `verification-before-completion`
+- **Verification:**
+  - `git check-ignore -v .env .env.local` — PASS (both ignored by `.gitignore`)
+  - `npm run db:migrate` (`drizzle-kit migrate`) — PASS (migrations applied to Turso Cloud)
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (14 test files, 53/53 tests passed)
+- **Open Risks / Next Steps:**
+  - Turso Cloud currently has clean empty tables (14 schema tables, zero demo rows); run `npm run db:seed` if demo data is desired on Turso Cloud, and change the temporary Admin PIN (`123456`) via `npm run auth:hash` before public launch.
+  - Telegram keys (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) remain optional and empty until a community channel/bot is created.
+
 ### 2026-12-02 19:58 — Fix 5 Remaining Character 2D Cutouts Using Native Unity SpriteAtlas Extraction
 - **Summary:** Replaced fallback preview images for `orion`, `hayato`, `shirou`, `moco`, and `tatsuya` with authentic 450×450 transparent RGBA `UI_FPCard_*` cutouts and 100×100 `UI_Icon_Face_*` portraits sliced directly from Flash Peak's native `FPCard` and `PlayerAvatar` Unity SpriteAtlases (`D:\Projects\FlashPeak`, read-only), and corrected Tatsuya's game ID (`1013`).
 - **Changes:**

@@ -1,5 +1,9 @@
+import fs from "node:fs";
 import { getDb } from "../src/db/client";
 import { runMigrations } from "../src/db/migrate";
+
+if (fs.existsSync(".env")) process.loadEnvFile(".env");
+if (fs.existsSync(".env.local")) process.loadEnvFile(".env.local");
 import {
   appSettings,
   auditLogs,
