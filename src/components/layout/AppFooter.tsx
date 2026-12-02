@@ -102,7 +102,13 @@ export function AppFooter() {
       <div className="border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-4 text-center text-xs text-[var(--color-ink-muted)]">
         © {new Date().getFullYear()} {COMMUNITY_CONTACT.brandName} by{" "}
         {COMMUNITY_CONTACT.brandOwner} — Platform komunitas independen Flash
-        Peak.
+        Peak.{" "}
+        <Link
+          href="/admin"
+          className="ml-2 underline-offset-2 hover:text-[var(--color-ink)] hover:underline"
+        >
+          Pengelola
+        </Link>
       </div>
     </footer>
   );

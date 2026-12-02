@@ -132,11 +132,20 @@ describe("3-mode tournament services (Master Code, RR-KO, Cup, Voting)", () => {
         voterToken: "device-token-12345",
       });
 
+      // Unregistered candidate rejected (400)
+      await expect(
+        castBestPlayerVote(db, trn.id, {
+          playerNick: "Pemain Acak Tidak Terdaftar",
+          teamName: "Tim Palsu",
+          voterToken: "device-token-unregistered",
+        })
+      ).rejects.toThrow(/tidak terdaftar/i);
+
       // Second vote from same voter rejected (409)
       await expect(
         castBestPlayerVote(db, trn.id, {
-          playerNick: "Other",
-          teamName: "Tim B1",
+          playerNick: "LEOZEO GAMING",
+          teamName: "Tim A1",
           voterToken: "device-token-12345",
         })
       ).rejects.toThrow(/sudah memberikan suara/i);

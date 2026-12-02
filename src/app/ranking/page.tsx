@@ -33,7 +33,7 @@ export default async function RankingPage() {
       <SectionHeader
         eyebrow="Leaderboard Bursa"
         title="Ranking Market Value & Nilai Transfer"
-        description="Diurutkan otomatis berdasarkan Nilai Transfer Aturan A–E tertinggi yang dihitung penuh di server."
+        description="Diurutkan otomatis berdasarkan Nilai Transfer Aturan A–E tertinggi sesuai performa dan aturan resmi."
         action={
           <Link
             href="/daftar"

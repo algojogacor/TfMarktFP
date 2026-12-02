@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GAME_CHARACTERS, type CharacterKey } from "@/lib/domain/characters";
 import { Badge, Card } from "@/components/ui/primitives";
 import { CharacterShowcase } from "./CharacterShowcase";
@@ -9,6 +9,18 @@ export function HomeSpotlight() {
   const [selected, setSelected] = useState<CharacterKey>("maxim");
   const current =
     GAME_CHARACTERS.find((c) => c.key === selected) ?? GAME_CHARACTERS[0];
+
+  useEffect(() => {
+    // Preload 2D character card portraits on idle so switching characters is instant.
+    const preload = () => {
+      for (const char of GAME_CHARACTERS) {
+        const img = new window.Image();
+        img.src = char.cardImagePath;
+      }
+    };
+    const timer = window.setTimeout(preload, 250);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <Card className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -19,9 +31,9 @@ export function HomeSpotlight() {
             Inspeksi 3D 360° &amp; Mode Hemat 2D
           </h2>
           <p className="mt-1.5 text-sm text-[var(--color-ink-muted)]">
-            Pilih salah satu dari 12 karakter Flash Peak di bawah. Daftar selalu
-            menggunakan potret WebP super ringan; model 3D hanya dimuat saat
-            diminta agar tetap mulus di HP RAM kecil.
+            Pilih salah satu dari 12 karakter Flash Peak di bawah. Gambar
+            karakter ringan agar cepat terbuka; tampilan 3D hanya aktif saat
+            dipilih supaya tetap lancar di semua HP.
           </p>
         </div>
 

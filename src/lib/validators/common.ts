@@ -26,14 +26,19 @@ export const optionalContactSchema = z
         return false;
       }
     },
-    { message: "Nomor kontak harus 10–15 digit angka." }
+    {
+      message: "Nomor WhatsApp harus 10–15 digit angka (contoh: 081234567890).",
+    }
   )
   .transform((v) => (v === null ? null : normalizeContactDigits(v)));
 
 export const requiredContactSchema = z
   .string()
   .trim()
-  .min(10, "Nomor kontak wajib minimal 10 digit.")
+  .min(
+    10,
+    "Nomor WhatsApp wajib diisi minimal 10 digit (contoh: 081234567890)."
+  )
   .refine(
     (v) => {
       try {
@@ -43,7 +48,9 @@ export const requiredContactSchema = z
         return false;
       }
     },
-    { message: "Nomor kontak harus 10–15 digit angka." }
+    {
+      message: "Nomor WhatsApp harus 10–15 digit angka (contoh: 081234567890).",
+    }
   )
   .transform((v) => normalizeContactDigits(v));
 

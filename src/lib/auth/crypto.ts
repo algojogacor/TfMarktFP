@@ -11,14 +11,17 @@ export function hashSecret(plain: string): string {
   }
   const salt = randomBytes(SALT_BYTES).toString("hex");
   const derived = scryptSync(plain, salt, KEY_LENGTH).toString("hex");
-  return `${PREFIX}$${salt}$${derived}`;
+  // Colon separator avoids `$VAR` expansion in `.env` loaders (@next/env / dotenv-expand).
+  return `${PREFIX}:${salt}:${derived}`;
 }
 
 export function verifySecret(plain: string, storedHash: string): boolean {
-  if (!plain || !storedHash) {
+  const cleaned = storedHash.trim();
+  if (!plain || !cleaned) {
     return false;
   }
-  const parts = storedHash.split("$");
+  const separator = cleaned.includes(":") ? ":" : "$";
+  const parts = cleaned.split(separator);
   if (parts.length !== 3) {
     return false;
   }

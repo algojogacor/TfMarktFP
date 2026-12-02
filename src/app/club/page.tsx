@@ -20,6 +20,23 @@ export const metadata: Metadata = {
     "Daftar club komunitas Flash Peak beserta jumlah roster dan total nilai skuad.",
 };
 
+const CLUB_BADGE_PALETTES = [
+  "bg-[#0f5132] text-white",
+  "bg-[#14532d] text-[#d7f3e2]",
+  "bg-[#1e3a5f] text-white",
+  "bg-[#7c2d12] text-[#ffedd5]",
+  "bg-[#4c1d95] text-[#ede9fe]",
+  "bg-[#0f766e] text-white",
+] as const;
+
+function clubPaletteClass(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return CLUB_BADGE_PALETTES[hash % CLUB_BADGE_PALETTES.length]!;
+}
+
 export default async function ClubPage() {
   trackPageViewAsync("club");
   const isAdmin = await isAdminAuthenticated();
@@ -45,12 +62,21 @@ export default async function ClubPage() {
           {clubs.map((club) => (
             <Card key={club.id} className="flex flex-col justify-between gap-4">
               <div className="flex items-start gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={club.logoUrl ?? "/assets/brand/logo.jpg"}
-                  alt={club.name}
-                  className="h-14 w-14 rounded-xl border border-[var(--color-border)] object-cover"
-                />
+                {club.logoUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={club.logoUrl}
+                    alt={club.name}
+                    className="h-14 w-14 rounded-xl border border-[var(--color-border)] object-cover"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-black/10 font-[var(--font-display)] text-base font-extrabold tracking-tight ${clubPaletteClass(club.id)}`}
+                  >
+                    {club.tag.slice(0, 3).toUpperCase()}
+                  </div>
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <Badge tone="solid">{club.tag}</Badge>

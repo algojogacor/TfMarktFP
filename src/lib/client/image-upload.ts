@@ -54,7 +54,7 @@ export async function uploadToCloudinary(
   });
   const signData = await signRes.json();
   if (!signRes.ok) {
-    throw new Error(signData.error ?? "Gagal menyiapkan upload Cloudinary.");
+    throw new Error(signData.error ?? "Gagal menyiapkan unggahan media.");
   }
 
   const payloadBlob: Blob =
@@ -79,7 +79,7 @@ export async function uploadToCloudinary(
   );
   const uploaded = await uploadRes.json();
   if (!uploadRes.ok || !uploaded.secure_url) {
-    throw new Error(uploaded.error?.message ?? "Upload ke Cloudinary gagal.");
+    throw new Error("Gagal mengunggah file media. Silakan coba lagi.");
   }
   return {
     url: String(uploaded.secure_url),

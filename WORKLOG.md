@@ -4,6 +4,25 @@
 
 ## Log Entries
 
+### 2026-12-02 23:16 — Resolve All External QA Findings (P0–P3 & Full Copywriting Hygiene Sweep)
+- **Summary:** Fixed every blocker and audit item reported by the independent QA review: resolved `ADMIN_PIN_HASH` failure caused by `@next/env` (`dotenv-expand`) expanding `$` inside `scrypt$salt$hash`, removed leaked committee codes and gated all tournament management controls behind server-verified Panitia mode, added inline validation and permanent `<label>`s to `/daftar`, standardized media timestamps to `Asia/Jakarta` WIB, stripped raw field keys from Zod errors, locked Best Player voting to registered tournament candidates, added a dedicated MVP leaderboard tab, preloaded 2D character portraits with transition fade, disabled CTAs on `Tidak Dijual` / `Penuh` states, added distinct club monogram emblems, moved Admin link out of the public header, and cleaned all developer jargon across public UI copy.
+- **Changes:**
+  - `src/lib/auth/crypto.ts` & `src/lib/auth/auth.test.ts` — Switched `hashSecret()` output separator from `$` to `:` (`scrypt:salt:derived`) so `@next/env` / `dotenv-expand` never strips hash segments, while preserving backwards compatibility with legacy `scrypt$` hashes; regenerated and synced `ADMIN_PIN_HASH` on local `.env` and Vercel (`production,preview`).
+  - `src/app/api/tournaments/[id]/verify/route.ts`, `src/components/tournaments/TournamentDetailClient.tsx`, `src/components/tournaments/TournamentStatsVoteTab.tsx`, `src/lib/services/tournaments-actions.ts`, `src/lib/services/tournaments.test.ts` — Hid all panitia buttons/forms from public visitors behind server-verified `Akses Panitia`, enforced registered candidate validation (client dropdown + server check) on Best Player voting, and added 4 leaderboard tabs (`Top Scorer`, `Top Assist`, `Best GK`, `MVP`).
+  - `src/components/players/RegisterPlayerForm.tsx`, `src/lib/services/http.ts`, `src/lib/validators/common.ts`, `src/lib/client/image-upload.ts` — Added permanent `<label>`s, inline validation errors (Rating 5.9–9.9, Bintang WC ≥ 25, non-negative stats, 10–15 digit WA), consistent preview clamping, and clean user-facing error messages without raw field prefixes (`contact1:`) or internal vendor names.
+  - `src/lib/format-date.ts`, `src/components/media/MediaFeedClient.tsx`, `src/app/media/[slug]/page.tsx` — Standardized all media timestamps to `Asia/Jakarta` (`WIB`) to eliminate 7-hour UTC/WIB drift.
+  - `src/components/three/{HomeSpotlight,CharacterShowcase,CharacterViewerCanvas}.tsx`, `src/components/layout/{AppHeader,AppFooter}.tsx`, `src/app/{pemain/page,pemain/[id]/page,ranking/page,club/page,media/page,kontak/page}.tsx`, `src/components/players/{PlayerCard,PlayerCatalogClient}.tsx`, `src/components/sparring/SparringBoardClient.tsx`, `src/components/media/TransferPosterGenerator.tsx`, `src/components/admin/AdminLoginForm.tsx` — Completed P2/P3 visual fixes (portrait preload + fade, disabled CTAs on `Tidak Dijual` and `Penuh` sparring, club monogram emblems, header admin link moved to footer) and full copywriting hygiene sweep.
+  - `scripts/seed.ts` & live Turso Cloud — Removed demo committee code text from tournament descriptions, set `preferredDate` on `sparring-demo-3`, seeded `trn-liga-s1` candidate players, and deleted the single `[QA TEST]` vote row (`a7283793-356c-4220-ac99-8accca274c9e`).
+- **Skills Used:** `systematic-debugging`, `sharp-edges`, `clean-code`, `anti-ai-writing`, `verification-before-completion`
+- **Verification:**
+  - `@next/env` load + `verifySecret("123456", process.env.ADMIN_PIN_HASH)` — PASS (`true`, len `168`)
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (15 test files, 55/55 tests passed)
+  - `npm run build` — PASS (33 routes compiled)
+- **Open Risks / Next Steps:**
+  - Ask Arya / QA Agent to re-verify `/admin` login (PIN `123456`), `/turnamen`, `/daftar`, `/media`, `/sparring`, and mobile responsiveness after Vercel redeploy.
+
 ### 2026-12-02 22:26 — Optimize Navigation Latency (Vercel sin1, Non-Blocking Views, Cache & Instant Skeleton)
 - **Summary:** Eliminated ~2s cross-continental navigation lag on Vercel production by co-locating serverless functions in Singapore (`sin1`) alongside Turso (`aws-ap-southeast-1`), skipping runtime Drizzle migration checks for remote Turso URLs, moving view-counter writes to Next.js 15 `after()` background execution with single-query `RETURNING`, adding short-lived public data caching with on-demand `revalidateTag` invalidation, parallelizing player detail queries, moving `/media` category filtering to the client, and adding a root `loading.tsx` skeleton.
 - **Changes:**

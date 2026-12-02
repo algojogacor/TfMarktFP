@@ -26,7 +26,7 @@ export default async function PemainPage() {
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
       <SectionHeader
-        eyebrow="Database Pemain"
+        eyebrow="Direktori Pemain"
         title="Direktori Pemain Flash Peak"
         description="Klik kartu pemain untuk membuka rincian valuasi Aturan A–E, pembagian transfer, dan inspeksi karakter 360°."
         action={

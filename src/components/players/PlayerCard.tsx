@@ -61,9 +61,11 @@ export function PlayerCard({
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Badge tone="neutral">{player.position}</Badge>
-            <Badge tone={player.isFreeAgent ? "gold" : "green"}>
-              {player.valuation.tierLabel}
-            </Badge>
+            <span title="Tier dan angka [+0]–[+6] menunjukkan level rating Aturan A–E">
+              <Badge tone={player.isFreeAgent ? "gold" : "green"}>
+                {player.valuation.tierLabel}
+              </Badge>
+            </span>
             <Badge tone={statusTone}>{player.transferStatus}</Badge>
           </div>
         </div>
@@ -80,7 +82,7 @@ export function PlayerCard({
         </div>
         <div>
           <p className="text-[10px] font-semibold text-[var(--color-ink-muted)] uppercase">
-            WC Stars
+            Bintang WC
           </p>
           <p className="font-mono-num inline-flex items-center justify-center gap-0.5 text-sm font-bold text-[var(--color-ink)]">
             <Star

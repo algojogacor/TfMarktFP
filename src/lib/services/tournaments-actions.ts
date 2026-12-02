@@ -300,11 +300,60 @@ export async function castBestPlayerVote(
     );
   }
 
+  const targetNick = input.playerNick.trim().toLowerCase();
+  const targetTeam = input.teamName.trim().toLowerCase();
+
+  const [registeredPlayers, registeredTeams, recordedStats] = await Promise.all(
+    [
+      db
+        .select({
+          nick: tournamentPlayers.nick,
+          teamId: tournamentPlayers.teamId,
+        })
+        .from(tournamentPlayers)
+        .where(eq(tournamentPlayers.tournamentId, tournamentId)),
+      db
+        .select({ id: tournamentTeams.id, name: tournamentTeams.name })
+        .from(tournamentTeams)
+        .where(eq(tournamentTeams.tournamentId, tournamentId)),
+      db
+        .select({
+          playerNick: tournamentPlayerStats.playerNick,
+          teamName: tournamentPlayerStats.teamName,
+        })
+        .from(tournamentPlayerStats)
+        .where(eq(tournamentPlayerStats.tournamentId, tournamentId)),
+    ]
+  );
+
+  const teamNameById = new Map(registeredTeams.map((t) => [t.id, t.name]));
+  const isRegisteredCandidate =
+    registeredPlayers.some((p) => {
+      const tName = teamNameById.get(p.teamId) ?? "";
+      return (
+        p.nick.trim().toLowerCase() === targetNick &&
+        tName.trim().toLowerCase() === targetTeam
+      );
+    }) ||
+    recordedStats.some(
+      (s) =>
+        s.playerNick.trim().toLowerCase() === targetNick &&
+        s.teamName.trim().toLowerCase() === targetTeam
+    );
+
+  if (!isRegisteredCandidate) {
+    throw new ServiceError(
+      400,
+      "INVALID_VOTE_CANDIDATE",
+      "Pemain yang dipilih tidak terdaftar sebagai peserta turnamen ini."
+    );
+  }
+
   await db.insert(tournamentVotes).values({
     id: randomUUID(),
     tournamentId,
-    playerNick: input.playerNick,
-    teamName: input.teamName,
+    playerNick: input.playerNick.trim(),
+    teamName: input.teamName.trim(),
     voterHash,
     createdAt: new Date(),
   });

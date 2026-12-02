@@ -27,6 +27,16 @@ interface ClubOption {
   readonly tag: string;
 }
 
+function validatePhoneOptional(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length < 10 || digits.length > 15) {
+    return "Nomor WhatsApp harus 10–15 digit angka (contoh: 081234567890).";
+  }
+  return null;
+}
+
 export function RegisterPlayerForm({
   clubs,
 }: {
@@ -60,21 +70,62 @@ export function RegisterPlayerForm({
   const [error, setError] = useState<string | null>(null);
   const [createdId, setCreatedId] = useState<string | null>(null);
 
+  const fieldErrors = useMemo(() => {
+    const errs: Record<string, string> = {};
+    if (Number.isNaN(rating) || rating < MIN_RATING || rating > MAX_RATING) {
+      errs.rating = `Rating harus antara ${MIN_RATING} hingga ${MAX_RATING}.`;
+    }
+    if (Number.isNaN(starsWc) || starsWc < MIN_WORLD_CLASS_STARS) {
+      errs.starsWc = `Minimal ${MIN_WORLD_CLASS_STARS} Bintang WC untuk mendaftar.`;
+    }
+    if (mvpCount < 0) errs.mvpCount = "Tidak boleh negatif.";
+    if (matchRanked < 0) errs.matchRanked = "Tidak boleh negatif.";
+    if (juara < 0) errs.juara = "Tidak boleh negatif.";
+    if (runnerUp < 0) errs.runnerUp = "Tidak boleh negatif.";
+    if (peringkat3 < 0) errs.peringkat3 = "Tidak boleh negatif.";
+    if (besar4 < 0) errs.besar4 = "Tidak boleh negatif.";
+
+    const waPlayerErr = validatePhoneOptional(playerContact);
+    if (waPlayerErr) errs.playerContact = waPlayerErr;
+    const waManagerErr = validatePhoneOptional(managerContact);
+    if (waManagerErr) errs.managerContact = waManagerErr;
+    return errs;
+  }, [
+    rating,
+    starsWc,
+    mvpCount,
+    matchRanked,
+    juara,
+    runnerUp,
+    peringkat3,
+    besar4,
+    playerContact,
+    managerContact,
+  ]);
+
+  const hasFieldErrors = Object.keys(fieldErrors).length > 0;
+
   const valuation = useMemo(() => {
     const safeRating = Math.min(
       MAX_RATING,
-      Math.max(MIN_RATING, Math.round((rating || MIN_RATING) * 10) / 10)
+      Math.max(
+        MIN_RATING,
+        Math.round((Number.isFinite(rating) ? rating : MIN_RATING) * 10) / 10
+      )
     );
+    const clampNonNeg = (v: number) =>
+      Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0;
+
     return calculatePlayerValuation({
       isFreeAgent,
       rating: safeRating,
-      starsWc: Math.max(0, Math.floor(starsWc || 0)),
-      mvpCount: Math.max(0, Math.floor(mvpCount || 0)),
-      matchRanked: Math.max(0, Math.floor(matchRanked || 0)),
-      juara: Math.max(0, Math.floor(juara || 0)),
-      runnerUp: Math.max(0, Math.floor(runnerUp || 0)),
-      peringkat3: Math.max(0, Math.floor(peringkat3 || 0)),
-      besar4: Math.max(0, Math.floor(besar4 || 0)),
+      starsWc: Math.max(MIN_WORLD_CLASS_STARS, clampNonNeg(starsWc)),
+      mvpCount: clampNonNeg(mvpCount),
+      matchRanked: clampNonNeg(matchRanked),
+      juara: clampNonNeg(juara),
+      runnerUp: clampNonNeg(runnerUp),
+      peringkat3: clampNonNeg(peringkat3),
+      besar4: clampNonNeg(besar4),
     });
   }, [
     isFreeAgent,
@@ -97,7 +148,7 @@ export function RegisterPlayerForm({
       setAvatarUrl(res.url);
       setAvatarPublicId(res.publicId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal upload foto.");
+      setError(err instanceof Error ? err.message : "Gagal unggah foto.");
     } finally {
       setUploading(false);
     }
@@ -105,6 +156,10 @@ export function RegisterPlayerForm({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (hasFieldErrors) {
+      setError("Periksa kembali kolom yang masih bertanda merah.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -182,6 +237,7 @@ export function RegisterPlayerForm({
 
   const numFields = [
     {
+      key: "rating",
       label: "Rating (5.9–9.9) *",
       val: rating,
       set: setRating,
@@ -190,6 +246,7 @@ export function RegisterPlayerForm({
       max: MAX_RATING,
     },
     {
+      key: "starsWc",
       label: "Bintang WC (min 25) *",
       val: starsWc,
       set: setStarsWc,
@@ -198,6 +255,7 @@ export function RegisterPlayerForm({
       max: 99999,
     },
     {
+      key: "mvpCount",
       label: "Total MVP Rank",
       val: mvpCount,
       set: setMvpCount,
@@ -206,6 +264,7 @@ export function RegisterPlayerForm({
       max: 99999,
     },
     {
+      key: "matchRanked",
       label: "Total Match Rank",
       val: matchRanked,
       set: setMatchRanked,
@@ -214,6 +273,7 @@ export function RegisterPlayerForm({
       max: 99999,
     },
     {
+      key: "juara",
       label: "Juara 1",
       val: juara,
       set: setJuara,
@@ -222,6 +282,7 @@ export function RegisterPlayerForm({
       max: 500,
     },
     {
+      key: "runnerUp",
       label: "Runner Up",
       val: runnerUp,
       set: setRunnerUp,
@@ -230,6 +291,7 @@ export function RegisterPlayerForm({
       max: 500,
     },
     {
+      key: "peringkat3",
       label: "Juara 3",
       val: peringkat3,
       set: setPeringkat3,
@@ -238,6 +300,7 @@ export function RegisterPlayerForm({
       max: 500,
     },
     {
+      key: "besar4",
       label: "4 Besar",
       val: besar4,
       set: setBesar4,
@@ -256,44 +319,54 @@ export function RegisterPlayerForm({
         {error ? <ErrorState message={error} /> : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <input
-            required
-            value={uid}
-            onChange={(e) => setUid(e.target.value)}
-            placeholder="UID Flash Peak (mis: FP-10293) *"
-            className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm"
-          />
-          <input
-            required
-            value={nick}
-            onChange={(e) => setNick(e.target.value)}
-            placeholder="Nickname In-Game *"
-            className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm"
-          />
-          <select
-            aria-label="Posisi"
-            value={position}
-            onChange={(e) => setPosition(e.target.value as PlayerPosition)}
-            className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm font-semibold"
-          >
-            {PLAYER_POSITIONS.map((p) => (
-              <option key={p} value={p}>
-                Posisi: {p}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Karakter Utama"
-            value={characterKey}
-            onChange={(e) => setCharacterKey(e.target.value as CharacterKey)}
-            className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm font-semibold"
-          >
-            {GAME_CHARACTERS.map((c) => (
-              <option key={c.key} value={c.key}>
-                Karakter: {c.name} ({c.primaryPosition})
-              </option>
-            ))}
-          </select>
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            ID Akun Flash Peak *
+            <input
+              required
+              value={uid}
+              onChange={(e) => setUid(e.target.value)}
+              placeholder="Contoh: FP-10293"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-ink)]"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            Nickname In-Game *
+            <input
+              required
+              value={nick}
+              onChange={(e) => setNick(e.target.value)}
+              placeholder="Masukkan nickname akun"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-ink)]"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            Posisi Bermain *
+            <select
+              value={position}
+              onChange={(e) => setPosition(e.target.value as PlayerPosition)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm font-semibold text-[var(--color-ink)]"
+            >
+              {PLAYER_POSITIONS.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            Karakter Utama *
+            <select
+              value={characterKey}
+              onChange={(e) => setCharacterKey(e.target.value as CharacterKey)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm font-semibold text-[var(--color-ink)]"
+            >
+              {GAME_CHARACTERS.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.name} ({c.primaryPosition})
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 rounded-xl bg-[var(--color-surface-subtle)] p-3">
@@ -304,7 +377,7 @@ export function RegisterPlayerForm({
               onChange={(e) => setIsFreeAgent(e.target.checked)}
               className="h-4 w-4 accent-[var(--color-accent)]"
             />
-            <span>Saya Free Agent / Non-Club</span>
+            <span>Saya Free Agent (Tanpa Club)</span>
           </label>
           {!isFreeAgent ? (
             <select
@@ -324,73 +397,120 @@ export function RegisterPlayerForm({
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {numFields.map((f) => (
-            <label
-              key={f.label}
-              className="block text-xs font-semibold text-[var(--color-ink-muted)]"
-            >
-              {f.label}
-              <input
-                type="number"
-                step={f.step}
-                min={f.min}
-                max={f.max}
-                value={f.val}
-                onChange={(e) => f.set(Number(e.target.value))}
-                className="font-mono-num mt-1 min-h-[42px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm font-bold text-[var(--color-ink)]"
-              />
-            </label>
-          ))}
+          {numFields.map((f) => {
+            const msg = fieldErrors[f.key];
+            return (
+              <label
+                key={f.key}
+                className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+              >
+                {f.label}
+                <input
+                  type="number"
+                  step={f.step}
+                  min={f.min}
+                  max={f.max}
+                  value={Number.isNaN(f.val) ? "" : f.val}
+                  onChange={(e) => f.set(Number(e.target.value))}
+                  aria-invalid={Boolean(msg)}
+                  className={`font-mono-num mt-1 min-h-[42px] w-full rounded-xl border bg-white px-3 text-sm font-bold text-[var(--color-ink)] ${
+                    msg
+                      ? "border-[var(--color-danger)]"
+                      : "border-[var(--color-border)]"
+                  }`}
+                />
+                {msg ? (
+                  <span className="mt-1 block text-[11px] font-medium text-[var(--color-danger)]">
+                    {msg}
+                  </span>
+                ) : null}
+              </label>
+            );
+          })}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <select
-            aria-label="Status Transfer"
-            value={transferStatus}
-            onChange={(e) =>
-              setTransferStatus(e.target.value as TransferStatus)
-            }
-            className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm"
-          >
-            {TRANSFER_STATUSES.map((st) => (
-              <option key={st} value={st}>
-                Status: {st}
-              </option>
-            ))}
-          </select>
-          <input
-            value={tiktok}
-            onChange={(e) => setTiktok(e.target.value)}
-            placeholder="TikTok (opsional, @username)"
-            className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm"
-          />
-          <input
-            value={playerContact}
-            onChange={(e) => setPlayerContact(e.target.value)}
-            placeholder="WA Player (disensor publik, 10–15 digit)"
-            className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm"
-          />
-          <input
-            value={managerContact}
-            onChange={(e) => setManagerContact(e.target.value)}
-            placeholder="WA Manajemen Club (disensor publik)"
-            className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm"
-          />
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            Status Transfer
+            <select
+              value={transferStatus}
+              onChange={(e) =>
+                setTransferStatus(e.target.value as TransferStatus)
+              }
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-ink)]"
+            >
+              {TRANSFER_STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            Akun TikTok (opsional)
+            <input
+              value={tiktok}
+              onChange={(e) => setTiktok(e.target.value)}
+              placeholder="Contoh: @username"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-ink)]"
+            />
+          </label>
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            WhatsApp Player (disensor di profil publik)
+            <input
+              value={playerContact}
+              onChange={(e) => setPlayerContact(e.target.value)}
+              placeholder="Contoh: 081234567890"
+              aria-invalid={Boolean(fieldErrors.playerContact)}
+              className={`mt-1 min-h-[44px] w-full rounded-xl border bg-white px-3 text-sm text-[var(--color-ink)] ${
+                fieldErrors.playerContact
+                  ? "border-[var(--color-danger)]"
+                  : "border-[var(--color-border)]"
+              }`}
+            />
+            {fieldErrors.playerContact ? (
+              <span className="mt-1 block text-[11px] font-medium text-[var(--color-danger)]">
+                {fieldErrors.playerContact}
+              </span>
+            ) : null}
+          </label>
+          <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+            WhatsApp Manajemen Club (disensor di profil publik)
+            <input
+              value={managerContact}
+              onChange={(e) => setManagerContact(e.target.value)}
+              placeholder="Contoh: 081234567890"
+              aria-invalid={Boolean(fieldErrors.managerContact)}
+              className={`mt-1 min-h-[44px] w-full rounded-xl border bg-white px-3 text-sm text-[var(--color-ink)] ${
+                fieldErrors.managerContact
+                  ? "border-[var(--color-danger)]"
+                  : "border-[var(--color-border)]"
+              }`}
+            />
+            {fieldErrors.managerContact ? (
+              <span className="mt-1 block text-[11px] font-medium text-[var(--color-danger)]">
+                {fieldErrors.managerContact}
+              </span>
+            ) : null}
+          </label>
         </div>
 
-        <textarea
-          rows={2}
-          value={achievementText}
-          onChange={(e) => setAchievementText(e.target.value)}
-          placeholder="Catatan Prestasi Turnamen (opsional)"
-          className="w-full rounded-xl border border-[var(--color-border)] bg-white p-3 text-sm"
-        />
+        <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+          Catatan Prestasi Turnamen (opsional)
+          <textarea
+            rows={2}
+            value={achievementText}
+            onChange={(e) => setAchievementText(e.target.value)}
+            placeholder="Contoh: Juara 1 Turnamen Komunitas S1, Top Scorer"
+            className="mt-1 w-full rounded-xl border border-[var(--color-border)] bg-white p-3 text-sm text-[var(--color-ink)]"
+          />
+        </label>
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-[var(--color-border-strong)] p-3 text-xs">
           <p className="text-[var(--color-ink-muted)]">
             {avatarUrl
-              ? "Foto berhasil diunggah ke Cloudinary."
-              : "Foto Profil opsional (< 300 KB). Kosongkan untuk potret karakter resmi."}
+              ? "Foto profil berhasil diunggah."
+              : "Foto profil opsional (< 300 KB). Kosongkan untuk memakai potret karakter resmi."}
           </p>
           <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-white px-3 font-bold text-[var(--color-ink)]">
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
@@ -407,8 +527,8 @@ export function RegisterPlayerForm({
 
         <button
           type="submit"
-          disabled={submitting || uploading}
-          className="min-h-[48px] w-full rounded-xl bg-[var(--color-accent)] px-5 text-sm font-bold text-white transition hover:bg-[var(--color-accent-strong)] disabled:opacity-60"
+          disabled={submitting || uploading || hasFieldErrors}
+          className="min-h-[48px] w-full rounded-xl bg-[var(--color-accent)] px-5 text-sm font-bold text-white transition hover:bg-[var(--color-accent-strong)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? "Mengirim Pendaftaran..." : "Kirim Pendaftaran Player"}
         </button>

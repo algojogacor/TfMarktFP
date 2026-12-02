@@ -28,6 +28,7 @@ export function CharacterShowcase({
   const [activated, setActivated] = useState(autoLoad);
   const [loading3d, setLoading3d] = useState(autoLoad);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   const handleReady = useCallback(() => {
     setLoading3d(false);
@@ -41,6 +42,7 @@ export function CharacterShowcase({
   const show3d = !isLiteMode && activated && !errorMsg && Boolean(character);
   const fallbackImage =
     customAvatarUrl ?? character?.cardImagePath ?? "/assets/brand/logo.jpg";
+  const imageReady = loadedSrc === fallbackImage;
 
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-gradient-to-b from-[var(--color-surface-subtle)] to-white">
@@ -57,18 +59,26 @@ export function CharacterShowcase({
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-white/75 backdrop-blur-xs">
                 <RotateCw className="h-6 w-6 animate-spin text-[var(--color-accent)]" />
                 <p className="mt-2 text-xs font-semibold text-[var(--color-ink-muted)]">
-                  Memuat model 3D {character.name}...
+                  Memuat tampilan 3D {character.name}...
                 </p>
               </div>
             ) : null}
           </>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center p-4">
+          <div className="relative flex h-full flex-col items-center justify-center p-4">
+            {!imageReady ? (
+              <div className="pointer-events-none absolute inset-6 animate-pulse rounded-xl bg-[var(--color-surface-subtle)]" />
+            ) : null}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              key={fallbackImage}
               src={fallbackImage}
               alt={character?.name ?? characterKey}
-              className="max-h-full w-auto rounded-lg object-contain"
+              onLoad={() => setLoadedSrc(fallbackImage)}
+              onError={() => setLoadedSrc(fallbackImage)}
+              className={`max-h-full w-auto rounded-lg object-contain transition-opacity duration-200 ${
+                imageReady ? "opacity-100" : "opacity-0"
+              }`}
             />
           </div>
         )}
@@ -86,8 +96,8 @@ export function CharacterShowcase({
               : show3d
                 ? "Geser untuk putar 360° • Cubit/scroll untuk zoom"
                 : isLiteMode
-                  ? "Mode Hemat (2D) aktif — ramah HP RAM kecil"
-                  : "Klik tombol di kanan untuk memuat model 3D 360°"}
+                  ? "Mode Hemat 2D aktif untuk performa lebih ringan"
+                  : "Klik tombol Inspeksi 3D 360° untuk melihat tampilan 3D"}
           </p>
         </div>
 

@@ -22,9 +22,7 @@ export function jsonError(err: unknown): NextResponse {
   }
   if (err instanceof ZodError) {
     const first = err.issues[0];
-    const msg = first
-      ? `${first.path.join(".") || "input"}: ${first.message}`
-      : "Data tidak valid.";
+    const msg = first?.message?.trim() || "Data yang dimasukkan belum valid.";
     return NextResponse.json(
       { error: msg, code: "VALIDATION_ERROR", issues: err.issues },
       { status: 400 }

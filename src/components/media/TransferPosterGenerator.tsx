@@ -151,7 +151,7 @@ export function TransferPosterGenerator({
     <Card className="space-y-4 border-[var(--color-border-strong)]">
       <div>
         <p className="text-xs font-bold tracking-wider text-[var(--color-accent)] uppercase">
-          TikTok &amp; WhatsApp Publishing Helper
+          Bagikan ke TikTok &amp; WhatsApp
         </p>
         <h2 className="mt-0.5 text-lg font-bold text-[var(--color-ink)]">
           Unduh Poster PNG &amp; Salin Caption

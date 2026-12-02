@@ -8,8 +8,11 @@ describe("auth crypto — scrypt + timingSafeEqual", () => {
     const hash2 = hashSecret("123456");
 
     expect(hash1).not.toBe(hash2);
-    expect(hash1.startsWith("scrypt$")).toBe(true);
+    expect(hash1.startsWith("scrypt:")).toBe(true);
+    expect(hash1.includes("$")).toBe(false);
     expect(verifySecret("123456", hash1)).toBe(true);
+    expect(verifySecret("123456", `  ${hash1}\n`)).toBe(true);
+    expect(verifySecret("123456", hash1.replaceAll(":", "$"))).toBe(true);
     expect(verifySecret("123456", hash2)).toBe(true);
     expect(verifySecret("000000", hash1)).toBe(false);
   });

@@ -44,7 +44,7 @@ export function AdminLoginForm() {
             Masuk Panel Admin
           </h1>
           <p className="text-xs text-[var(--color-ink-muted)]">
-            Verifikasi PIN diproses aman di server melalui cookie HTTP-only.
+            Masukkan PIN Admin untuk mengakses panel pengelolaan.
           </p>
         </div>
       </div>

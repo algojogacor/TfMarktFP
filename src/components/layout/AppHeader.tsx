@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Box, Layers, Menu, Shield, UserPlus, X } from "lucide-react";
+import { Box, Layers, Menu, UserPlus, X } from "lucide-react";
 import { useRenderMode } from "./ModeContext";
 
 const NAV_ITEMS = [
@@ -75,7 +75,7 @@ export function AppHeader() {
           <button
             type="button"
             onClick={toggleMode}
-            title="Alihkan antara tampilan 3D interaktif dan Mode Hemat 2D untuk HP RAM kecil"
+            title="Alihkan antara tampilan 3D interaktif dan Mode Hemat 2D"
             className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap transition ${
               isLiteMode
                 ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent-strong)]"
@@ -101,14 +101,6 @@ export function AppHeader() {
           >
             <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Daftar Player</span>
-          </Link>
-
-          <Link
-            href="/admin"
-            aria-label="Panel Admin"
-            className="hidden min-h-[40px] items-center justify-center rounded-lg border border-[var(--color-border)] px-2.5 text-[var(--color-ink-muted)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sm:inline-flex"
-          >
-            <Shield className="h-4 w-4" aria-hidden="true" />
           </Link>
 
           <button
@@ -159,14 +151,6 @@ export function AppHeader() {
             >
               <UserPlus className="h-4 w-4" aria-hidden="true" />
               <span>Daftar Player</span>
-            </Link>
-            <Link
-              href="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-ink)]"
-            >
-              <Shield className="h-4 w-4" aria-hidden="true" />
-              <span>Admin</span>
             </Link>
           </div>
         </div>

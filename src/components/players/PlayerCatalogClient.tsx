@@ -57,7 +57,7 @@ export function PlayerCatalogClient({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari nick, UID, club, atau karakter..."
+              placeholder="Cari nickname, ID akun, club, atau karakter..."
               className="min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white pr-3 pl-10 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-accent)] focus:outline-none"
             />
           </label>

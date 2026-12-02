@@ -25,7 +25,7 @@ export default async function MediaPage({
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
       <SectionHeader
-        eyebrow="Fabrizio Romano Flash Peak Wire"
+        eyebrow="Kabar Bursa Transfer"
         title="Media & Berita Resmi Transfer"
         description="Berita otomatis terbit saat pendaftaran, verifikasi, negosiasi, dan transfer resmi. Publikasi manual & upload aset hanya oleh Admin."
       />

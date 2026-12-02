@@ -1,10 +1,31 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ExternalLink, MessageCircle, QrCode, ShieldCheck } from "lucide-react";
 import { getCachedViewAnalytics, trackPageViewAsync } from "@/lib/cache";
 import { COMMUNITY_CONTACT, toWhatsAppUrl } from "@/lib/domain/characters";
 import { Badge, Card, SectionHeader } from "@/components/ui/primitives";
 
 export const dynamic = "force-dynamic";
+
+const PAGE_LABELS: Record<string, string> = {
+  home: "Beranda",
+  pemain: "Pemain",
+  ranking: "Ranking",
+  media: "Media",
+  club: "Club",
+  sparring: "Sparring",
+  turnamen: "Turnamen",
+  kontak: "Kontak",
+  aturan: "Aturan",
+  daftar: "Pendaftaran",
+};
+
+function labelForPage(pageKey: string): string {
+  return (
+    PAGE_LABELS[pageKey.toLowerCase()] ??
+    pageKey.charAt(0).toUpperCase() + pageKey.slice(1)
+  );
+}
 
 export const metadata: Metadata = {
   title: "Kontak & Pembayaran",
@@ -59,10 +80,10 @@ export default async function KontakPage() {
               </p>
               <ul className="space-y-1 text-xs">
                 <li>
-                  • Verifikasi pendaftaran player baru (min. WC Bintang 25)
+                  • Verifikasi pendaftaran player baru (minimal 25 Bintang WC)
                 </li>
                 <li>• Mediasi negosiasi transfer antar Manajemen Club</li>
-                <li>• Penerbitan Kode Panitia Master untuk Turnamen</li>
+                <li>• Koordinasi dan pendaftaran turnamen komunitas</li>
                 <li>• Publikasi berita &amp; poster resmi transfer</li>
               </ul>
             </div>
@@ -101,10 +122,10 @@ export default async function KontakPage() {
                 Pembayaran Resmi — QRIS
               </h2>
             </div>
-            <Badge tone="neutral">NMID Resmi</Badge>
+            <Badge tone="neutral">ID Merchant QRIS</Badge>
           </div>
           <p className="font-mono-num mt-1 text-xs text-[var(--color-ink-muted)]">
-            NMID: {COMMUNITY_CONTACT.qrisNmid}
+            ID Merchant: {COMMUNITY_CONTACT.qrisNmid}
           </p>
 
           <div className="mt-4 overflow-hidden rounded-xl border border-[var(--color-border)] bg-white p-3">
@@ -118,8 +139,15 @@ export default async function KontakPage() {
 
           <p className="mt-3 text-xs text-[var(--color-ink-muted)]">
             Sertakan bukti transfer dan nama player/club saat konfirmasi ke
-            WhatsApp Admin agar pembagian hak (72/22/6 atau 77/23) diproses
-            transparan.
+            WhatsApp Admin agar pembagian hak pemain, manajemen, dan
+            administrasi diproses transparan sesuai{" "}
+            <Link
+              href="/aturan"
+              className="font-semibold text-[var(--color-accent)] hover:underline"
+            >
+              Aturan A–E
+            </Link>
+            .
           </p>
         </Card>
       </div>
@@ -128,7 +156,7 @@ export default async function KontakPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-bold tracking-wider text-[var(--color-accent)] uppercase">
-              Analitik Tayangan Platform
+              Aktivitas Komunitas
             </p>
             <h2 className="mt-0.5 text-lg font-bold text-[var(--color-ink)]">
               Statistik Kunjungan Langsung
@@ -150,8 +178,8 @@ export default async function KontakPage() {
                 key={item.pageKey}
                 className="rounded-lg bg-[var(--color-surface-subtle)] px-3 py-2"
               >
-                <p className="text-xs font-semibold text-[var(--color-ink-muted)] uppercase">
-                  /{item.pageKey}
+                <p className="text-xs font-semibold text-[var(--color-ink-muted)]">
+                  {labelForPage(item.pageKey)}
                 </p>
                 <p className="font-mono-num text-base font-bold text-[var(--color-ink)]">
                   {item.views.toLocaleString("id-ID")}

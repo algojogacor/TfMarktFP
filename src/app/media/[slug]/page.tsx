@@ -5,6 +5,7 @@ import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getReadyDb } from "@/db/ensure";
 import { trackMediaViewAsync } from "@/lib/cache";
 import { getCharacterByKey } from "@/lib/domain/characters";
+import { formatDateTimeWib } from "@/lib/format-date";
 import { buildTikTokCaption, getMediaBySlug } from "@/lib/services/media";
 import { Badge, Card } from "@/components/ui/primitives";
 import { TransferPosterGenerator } from "@/components/media/TransferPosterGenerator";
@@ -54,8 +55,7 @@ export default async function MediaDetailPage({
             )}
           </div>
           <span className="font-mono-num text-xs text-[var(--color-ink-muted)]">
-            {post.views} views •{" "}
-            {new Date(post.createdAt).toLocaleString("id-ID")}
+            {post.views} tayangan • {formatDateTimeWib(post.createdAt)}
           </span>
         </div>
 

@@ -56,7 +56,9 @@ export function CharacterViewerCanvas({
         powerPreference: "high-performance",
       });
     } catch {
-      onError?.("WebGL tidak tersedia pada perangkat ini.");
+      onError?.(
+        "Tampilan 3D tidak didukung di perangkat atau browser ini. Silakan gunakan Mode 2D."
+      );
       return;
     }
 
@@ -75,7 +77,7 @@ export function CharacterViewerCanvas({
 
     const handleContextLost = (event: Event) => {
       event.preventDefault();
-      onError?.("Konteks WebGL terputus. Beralih ke Mode Hemat 2D.");
+      onError?.("Tampilan 3D terputus. Dialihkan ke Mode Hemat 2D.");
     };
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
 

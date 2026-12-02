@@ -140,12 +140,10 @@ export function SparringBoardClient({
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-3 text-xs text-[var(--color-ink-muted)]">
-                  {item.preferredDate ? (
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3.5 w-3.5 text-[var(--color-accent)]" />
-                      {item.preferredDate}
-                    </span>
-                  ) : null}
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="h-3.5 w-3.5 text-[var(--color-accent)]" />
+                    {item.preferredDate ?? "Jadwal fleksibel"}
+                  </span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3.5 w-3.5 text-[var(--color-accent)]" />
                     {item.preferredTime}
@@ -165,25 +163,39 @@ export function SparringBoardClient({
               </div>
 
               <div className="flex gap-2">
-                <a
-                  href={item.waUrl1}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--color-accent)] px-3 text-xs font-bold text-white transition hover:bg-[var(--color-accent-strong)]"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>Ajak Sparring via WA</span>
-                </a>
-                {item.waUrl2 ? (
-                  <a
-                    href={item.waUrl2}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--color-border-strong)] px-3 text-xs font-bold text-[var(--color-ink)]"
+                {item.status === "Buka" ? (
+                  <>
+                    <a
+                      href={item.waUrl1}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--color-accent)] px-3 text-xs font-bold text-white transition hover:bg-[var(--color-accent-strong)]"
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>Ajak Sparring via WA</span>
+                    </a>
+                    {item.waUrl2 ? (
+                      <a
+                        href={item.waUrl2}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[var(--color-border-strong)] px-3 text-xs font-bold text-[var(--color-ink)]"
+                      >
+                        WA 2
+                      </a>
+                    ) : null}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex min-h-[42px] flex-1 cursor-not-allowed items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3 text-xs font-bold text-[var(--color-ink-muted)]"
                   >
-                    WA 2
-                  </a>
-                ) : null}
+                    {item.status === "Penuh"
+                      ? "Slot Penuh"
+                      : "Sparring Ditutup"}
+                  </button>
+                )}
               </div>
             </Card>
           ))}

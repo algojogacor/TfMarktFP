@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { getCharacterByKey } from "@/lib/domain/characters";
+import { formatDateTimeWib } from "@/lib/format-date";
 import type { MediaPostDto } from "@/lib/services/media";
 import { MEDIA_CATEGORIES } from "@/lib/validators/transfer-media";
 import { Badge, EmptyState } from "@/components/ui/primitives";
@@ -111,7 +112,7 @@ export function MediaFeedClient({
                     </p>
                   </div>
                   <p className="font-mono-num mt-4 text-[11px] text-[var(--color-ink-muted)]">
-                    {new Date(post.createdAt).toLocaleString("id-ID")}
+                    {formatDateTimeWib(post.createdAt)}
                   </p>
                 </div>
               </Link>

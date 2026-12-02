@@ -64,7 +64,7 @@ export default async function PlayerDetailPage({
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-[var(--color-ink-muted)]">UID</span>
+              <span className="text-[var(--color-ink-muted)]">ID Akun</span>
               <span className="font-mono-num font-semibold">{player.uid}</span>
             </div>
             <div className="flex justify-between">
@@ -91,15 +91,26 @@ export default async function PlayerDetailPage({
             </div>
           </div>
 
-          <a
-            href={waAdminNegotiate}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-bold text-white transition hover:bg-[var(--color-accent-strong)]"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Ajukan Negosiasi via Admin</span>
-          </a>
+          {player.transferStatus === "Tidak Dijual" ? (
+            <button
+              type="button"
+              disabled
+              className="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-4 text-sm font-bold text-[var(--color-ink-muted)]"
+            >
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              <span>Tidak Tersedia untuk Transfer</span>
+            </button>
+          ) : (
+            <a
+              href={waAdminNegotiate}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-bold text-white transition hover:bg-[var(--color-accent-strong)]"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Ajukan Negosiasi via Admin</span>
+            </a>
+          )}
         </Card>
 
         <div className="space-y-6">
@@ -186,8 +197,9 @@ export default async function PlayerDetailPage({
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-[var(--color-ink-muted)]">
-                    Bonus Prestasi (J1:{player.juara} RU:{player.runnerUp} J3:
-                    {player.peringkat3} 4B:{player.besar4})
+                    Bonus Prestasi (Juara 1: {player.juara} • Runner Up:{" "}
+                    {player.runnerUp} • Juara 3: {player.peringkat3} • 4 Besar:{" "}
+                    {player.besar4})
                   </dt>
                   <dd className="font-mono-num font-bold">
                     {formatRupiah(player.valuation.prestasiRp)}
