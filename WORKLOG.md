@@ -4,6 +4,23 @@
 
 ## Log Entries
 
+### 2026-12-02 22:05 — Seed Turso Cloud, Push to GitHub & Deploy Production to Vercel
+- **Summary:** Populated Turso Cloud (`aws-ap-southeast-1`) with the full Transfermarkt Flash Peak seed dataset (`npm run db:seed`), pushed all `main` commits to GitHub (`origin/main`), linked Vercel project `transfermarktflashpeakweb` (`arya-rizkys-projects`), configured all required Production/Preview environment variables, and deployed production build to `https://transfermarktflashpeakweb.vercel.app`.
+- **Changes:**
+  - Turso Cloud (`transfermarktflashpeak-transfermarktflashpeak.aws-ap-southeast-1.turso.io`) — Seeded 4 clubs, 12 players (all 12 characters), 2 transfers, 4 media posts, 3 sparring listings, and 2 tournaments (`trn-rrko-s1`, `trn-liga-s1`).
+  - GitHub (`origin/main`) — Pushed `main` up to commit `eadb503`.
+  - Vercel (`arya-rizkys-projects/transfermarktflashpeakweb`) — Linked project to `algojogacor/TfMarktFP`, synced 8 Production/Preview environment variables (`NEXT_PUBLIC_SITE_URL`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `ADMIN_AUTH_SECRET`, `ADMIN_PIN_HASH`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`), and deployed `dpl_66LNpUH7y8qP9md3SNqyGNxgZWu9`.
+- **Skills Used:** `deploy-to-vercel`, `verification-before-completion`
+- **Verification:**
+  - `npm run db:seed` — PASS (exit 0: 4 clubs, 12 players, 2 transfers, 4 media posts, 3 sparring listings, 2 tournaments)
+  - `git push -u origin main` — PASS (`e1d90fe..eadb503  main -> main`)
+  - `vercel deploy --prod -y --scope arya-rizkys-projects` — PASS (`readyState: READY`, Aliased to `https://transfermarktflashpeakweb.vercel.app`)
+  - `vercel inspect https://transfermarktflashpeakweb.vercel.app --scope arya-rizkys-projects` — PASS (status `Ready`, `target: production`, build duration `1m 9s`)
+- **Open Risks / Next Steps:**
+  - Vercel Deployment Protection (`vercel_authentication`) was reported on the deployment metadata; if external/public visitors should access `https://transfermarktflashpeakweb.vercel.app` without logging into Vercel, disable Vercel Authentication Protection in Vercel Project Settings -> Deployment Protection.
+  - Temporary Admin PIN (`123456`) and demo seed rows remain active; rotate `ADMIN_PIN_HASH` (via `npm run auth:hash`) and clear/replace demo rows before public launch.
+  - Optional Telegram notifications (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) remain unconfigured.
+
 ### 2026-12-02 21:55 — Configure Production-Linked .env, Migrate Turso Cloud & Auto-Load Env in Seed
 - **Summary:** Configured the gitignored `.env` file with Turso Cloud (`aws-ap-southeast-1`), Cloudinary (`q38mwugt`), a fresh `ADMIN_AUTH_SECRET`, and salted `scrypt` `ADMIN_PIN_HASH`; applied all 14 tables cleanly to Turso Cloud via `npm run db:migrate`; and updated `scripts/seed.ts` to auto-load `.env`/`.env.local` via Node's built-in `process.loadEnvFile`.
 - **Changes:**
