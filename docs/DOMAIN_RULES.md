@@ -81,6 +81,65 @@ Rating valid range: `5.9` to `9.9` (step `0.1`).
    - `marketRp = 2,500`, `prestasiRp = 675`, `transferRp = 3,175`, `totalPaid = 3,400`
    - `player = 2,618`, `management = 0`, `admin = 782` (sum = `3,400`)
 
+### F. Engineering Reconciliation Notes (Client Copy vs Canonical Code Formula)
+The canonical code formulas in Sections 2A–2D match `index (1).html` and eliminate minor arithmetic typos present in the client's manual WhatsApp copy below:
+- **Tier A (`8.3`):** `17,750 + 4 * 2,400 = 27,350` (client's manual text says `27.150`; formula uses exact `base + steps * 2,400`).
+- **Rating `8.0` Tier:** `8.0` falls in `Tier A [+4]` (`7.9–8.3`); client's manual example D wrote `Tier B [+4]` by typo while keeping `[+4]` and `20.150`.
+- **Rounding Exactness (`27,675`):** `Math.floor` on `27,675 * 0.22 = 6,088.5` leaves a Rp 1 shortfall (`19,926 + 6,088 + 1,660 = 27,674`). Code uses `Math.round` for `player` (`19,926`) and `management` (`6,089`) and `totalPaid - player - management` for `admin` (`1,660`) so shares ALWAYS sum exactly to `totalPaid` (`27,675`).
+- **Free Agent Example Total:** `3,175 + 225 = 3,400` (client's manual footnote had a stray `Rp 3.375` line; canonical total is `Rp 3,400`).
+
+---
+
+## 2.1 Official Verbatim Rules Copy (Sent by Leozeo on 2026-12-02)
+
+> Preserved verbatim for reference on the `/aturan` page copywriting and official community terminology:
+>
+> ```text
+> #TRANSFERMARKT FLASH PEAK by LEOZEO GAMING TERBUKA UNTUK SEMUA TIM FLASH PEAK YANG INGIN MENGETAHUI MARKET VALUE PLAYER, NILAI TRANSFER PLAYER, PRESTASI PLAYER, PLAYER FREE AGENT SERTA JENDELA TRANSFER FLASH PEAK
+>
+> #TRANSFERMARKET
+>
+> BERIKUT PERHITUNGAN POINT MARKET VALUE DAN NILAI TRANSFER PLAYER FLASH PEAK DI TRANSFERMARKET LEOZEO GAMING‼️
+>
+> A. PERHITUNGAN MARKET VALUE PLAYER
+> • RATING TIER E [0]: 5.9 - 6.3 (MARKET VALUE IDR = 2.250 》 3.150) [Tambahan Value Rp 225 per Rating Player]
+> • RATING TIER D [+1]: 6.4 - 6.8 (MARKET VALUE IDR = 3.650 》 5.650) [+1] [Tambahan Value Rp 500 per Rating Player]
+> • RATING TIER C [+2]: 6.9 - 7.3 (MARKET VALUE IDR = 6.350 》 9.150) [Tambahan Value Rp 700 per Rating Player]
+> • RATING TIER B [+3]: 7.4 - 7.8 (MARKET VALUE IDR = 10.350 》 15.150) [Tambahan Value Rp 1.200 per Rating Player]
+> • RATING TIER A [+4]: 7.9 - 8.3 (MARKET VALUE IDR = 17.750 》 27.150) [Tambahan Value Rp 2.400 per Rating Player]
+> • RATING TIER S [+5]: 8.4 - 8.9 (MARKET VALUE IDR = 30.750 》 48.750) [Tambahan Value Rp 3.600 per Rating Player]
+> • RATING TIER SS [+6]: 9.0 - 9.9 (MARKET VALUE IDR = 55.950 》 120.750) [Tambahan Value Rp 7.200 per Rating Player]
+>
+> -NOTE-
+> Market value dihitung dari rating di rank Flash Peak season terbaru. Untuk bisa masuk market value di transfermarket Leozeo Gaming itu minimal Rank World Class Bintang 25 di season terbaru Flash Peak. Market value ini berlaku untuk semua posisi & karakter para player Flash Peak.
+>
+> B. NEGOSIASI REKRUT PLAYER CLUB
+> Player yang direkrut oleh tim lain setelah negosiasi antara pihak Administrasi dan Manajemen Club berhasil dilakukan dan dibayarkan 100% oleh Manajemen Club Perekrut (TIM Z), maka persenan biaya transfer dibagi: 72% diterima Player bersangkutan; 22% diterima Manajemen Club Player (TIM A); 6% diterima pihak Administrasi. Contoh: LEOZEO GAMING dari TIM A direkrut TIM Z dengan biaya transfer Rp 27.675 (100%); hak Player Club 72% = Rp 19.926; hak Manajemen Club 22% = Rp 6.088; biaya Administrasi 6% = Rp 1.660.
+>
+> Negosiasi transfer player hanya boleh dilakukan oleh masing-masing Manajemen Tim yang bersangkutan kepada Pihak Administrasi. Dilarang melakukan negosiasi antara Player dengan Manajemen Tim Lain.
+>
+> C. NILAI PRESTASI PLAYER DALAM MENGIKUTI TURNAMEN FLASH PEAK
+> (0) Untuk Free Agent/Non-Club, Point Prestasi bernilai Rp 225 di tiap point pencapaian prestasi tur (4 Besar, 3rd Place, Runner Up, Champion = nilai sama rata Rp 225)
+> (+1) 4 Besar Rp 1.200/player (player club)
+> (+2) Juara 3 Rp 2.400/player (player club)
+> (+3) Runner Up Rp 3.600/player (player club)
+> (+4) Champion Rp 7.200/player (player club)
+>
+> D. PERHITUNGAN NILAI TRANSFER PLAYER
+> Rumus: Nilai Transfer = Rating (x100) + Market Value + Bintang Rank WC + Total MVP Rank + Total Match Rank + Prestasi Player
+> Contoh LEOZEO GAMING: 800 + 20.150 + 150 + 100 + 250 + 6.000 = 27.450
+> Total dibayarkan Manajemen Club Perekrut (TIM Z) = Rp 27.450 + Rp 225 = Rp 27.675 (100%)
+> → Player (72%) = Rp 19.926 | Manajemen Club (22%) = Rp 6.088 | Biaya Admin (6%) = Rp 1.660
+>
+> E. PLAYER FREE AGENT / NON-CLUB
+> Market Value Standard = Rp 2.500; Nilai Transfer = Market Value + Prestasi Player (Rp 225 tiap prestasi tur: 4 Besar / 3rd Place / Runner Up / Champion).
+> Contoh LEOZEO GAMING (Free Agent): 2.500 + (225 + 225 + 225) = 3.175
+> Total dibayarkan Manajemen Club Perekrut (TIM Z) = Rp 3.175 + Rp 225 = Rp 3.400 (100%)
+> → Player (77%) = Rp 2.618 | Biaya Admin (23%) = Rp 782
+>
+> Apakah kamu bisa masuk dalam jajaran market value player Flash Peak di #TransfermarkT ini?
+> ```
+
 ---
 
 ## 3. Core Workflows

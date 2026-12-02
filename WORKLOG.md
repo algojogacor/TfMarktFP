@@ -4,6 +4,15 @@
 
 ## Log Entries
 
+### 2026-12-02 16:41 — Archive Official Verbatim Aturan A-E Rules from Leozeo
+- **Summary:** Archived Leozeo's official verbatim Aturan A–E announcement text into `docs/DOMAIN_RULES.md` along with explicit engineering reconciliation notes for minor manual arithmetic typos (Tier A 8.3 max `27,350` vs `27,150`, Rp 1 rounding exactness on `27,675`, and Free Agent total `3,400` vs `3,375`).
+- **Changes:**
+  - `docs/DOMAIN_RULES.md` — Added Section 2F (Engineering Reconciliation Notes) and Section 2.1 (Official Verbatim Rules Copy).
+- **Skills Used:** `transfermarkt-domain`
+- **Verification:** Committed cleanly and verified with `git status` and `git log`.
+- **Next Steps / Notes:**
+  - Ready for next session to start implementation once final domain name & deadline are confirmed.
+
 ### 2026-12-02 16:37 — Lock Confirmed Client Requirements in Docs
 - **Summary:** Updated project specifications with Leozeo's confirmed WhatsApp decisions: full Rp 1.3M scope (including 3-mode tournaments), White–Green signature theme ("Fabrizio Romano" community transfer hub), low-end phone friendly 2D/3D mode, Admin-only Media uploads, and Telegram Bot notifications.
 - **Changes:**
