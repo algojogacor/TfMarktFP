@@ -4,6 +4,26 @@
 
 ## Log Entries
 
+### 2026-12-02 22:26 — Optimize Navigation Latency (Vercel sin1, Non-Blocking Views, Cache & Instant Skeleton)
+- **Summary:** Eliminated ~2s cross-continental navigation lag on Vercel production by co-locating serverless functions in Singapore (`sin1`) alongside Turso (`aws-ap-southeast-1`), skipping runtime Drizzle migration checks for remote Turso URLs, moving view-counter writes to Next.js 15 `after()` background execution with single-query `RETURNING`, adding short-lived public data caching with on-demand `revalidateTag` invalidation, parallelizing player detail queries, moving `/media` category filtering to the client, and adding a root `loading.tsx` skeleton.
+- **Changes:**
+  - `vercel.json` — Pinned serverless function region to `["sin1"]` (Singapore).
+  - `src/db/ensure.ts` & `src/db/ensure.test.ts` — Added `isRemoteLibSqlUrl()` so remote Turso Cloud instances skip runtime `runMigrations()` cold-start round trips while local SQLite (`file:`, `:memory:`) still auto-migrates.
+  - `src/lib/services/analytics.ts` & `src/lib/services/analytics.test.ts` — Reduced `incrementPageView()` from 2 SQL queries to 1 (`RETURNING views`) and added `getPageViewCount()`.
+  - `src/lib/services/players.ts` & `src/lib/services/media.ts` — Replaced 2 sequential queries in `getPlayerById()` with 1 `LEFT JOIN` and exported `incrementMediaPostView()`.
+  - `src/lib/cache.ts` — Added `unstable_cache` public readers (never caching admin-unmasked PII), `revalidateMarketTags()`, and `after()`-based `trackPageViewAsync()` / `trackMediaViewAsync()`.
+  - `src/app/loading.tsx` & `src/components/media/MediaFeedClient.tsx` — Added instant route transition skeleton and zero-round-trip client category filtering on `/media`.
+  - `src/app/{page,pemain/page,pemain/[id]/page,club/page,ranking/page,media/page,media/[slug]/page,sparring/page,turnamen/page,daftar/page,kontak/page}.tsx` — Switched to cached public readers, non-blocking view tracking, and parallel player detail queries.
+  - `src/app/api/{players,players/[id],transfers,clubs,clubs/[id],media,media/[id],schedules,sparring,sparring/[id],tournaments,tournaments/[id],tournaments/[id]/register}/route.ts` — Wired `revalidateMarketTags()` on all write paths.
+- **Skills Used:** `vercel-optimize`, `nextjs-best-practices`, `ponytail`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (15 test files, 55/55 tests passed)
+  - `npm run build` — PASS (all 32 routes compiled cleanly)
+- **Open Risks / Next Steps:**
+  - Verify Vercel deployment region `[sin1]` via `vercel inspect` after redeploy, and ask Arya to confirm snappy mobile/desktop navigation feel on `https://transfermarktflashpeakweb.vercel.app`.
+
 ### 2026-12-02 22:05 — Seed Turso Cloud, Push to GitHub & Deploy Production to Vercel
 - **Summary:** Populated Turso Cloud (`aws-ap-southeast-1`) with the full Transfermarkt Flash Peak seed dataset (`npm run db:seed`), pushed all `main` commits to GitHub (`origin/main`), linked Vercel project `transfermarktflashpeakweb` (`arya-rizkys-projects`), configured all required Production/Preview environment variables, and deployed production build to `https://transfermarktflashpeakweb.vercel.app`.
 - **Changes:**

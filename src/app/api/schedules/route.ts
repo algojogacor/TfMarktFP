@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { jsonError, ServiceError } from "@/lib/services/http";
 import {
   checkFeatureAvailability,
@@ -35,6 +36,7 @@ export async function PUT(request: Request) {
     const parsed = updateBodySchema.parse(await request.json());
     const db = await getReadyDb();
     const saved = await saveScheduleConfig(db, parsed.feature, parsed.config);
+    revalidateMarketTags(CACHE_TAGS.schedules);
     return NextResponse.json({ feature: parsed.feature, config: saved });
   } catch (err) {
     return jsonError(err);

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { formatRupiah } from "@/lib/domain/pricing";
 import { sendTelegramAnnouncement } from "@/lib/integrations/telegram";
 import { jsonError, ServiceError } from "@/lib/services/http";
@@ -25,6 +26,12 @@ export async function POST(request: Request) {
     const parsed = transferExecuteSchema.parse(await request.json());
     const db = await getReadyDb();
     const result = await executePlayerTransfer(db, parsed);
+    revalidateMarketTags(
+      CACHE_TAGS.players,
+      CACHE_TAGS.clubs,
+      CACHE_TAGS.media,
+      CACHE_TAGS.home
+    );
     const siteUrl = (
       process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
     ).replace(/\/+$/, "");

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getReadyDb } from "@/db/ensure";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { jsonError } from "@/lib/services/http";
 import {
   registerTournamentPlayer,
@@ -27,9 +28,11 @@ export async function POST(
 
     if (parsed.kind === "team") {
       const team = await registerTournamentTeam(db, id, parsed);
+      revalidateMarketTags(CACHE_TAGS.tournaments, CACHE_TAGS.home);
       return NextResponse.json({ team }, { status: 201 });
     }
     const player = await registerTournamentPlayer(db, id, parsed);
+    revalidateMarketTags(CACHE_TAGS.tournaments, CACHE_TAGS.home);
     return NextResponse.json({ player }, { status: 201 });
   } catch (err) {
     return jsonError(err);

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { MapPin, Users } from "lucide-react";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { getCachedPublicClubs, trackPageViewAsync } from "@/lib/cache";
 import { formatRupiah } from "@/lib/domain/pricing";
-import { incrementPageView } from "@/lib/services/analytics";
 import { listClubsWithStats } from "@/lib/services/clubs";
 import {
   Badge,
@@ -21,10 +21,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ClubPage() {
-  const db = await getReadyDb();
+  trackPageViewAsync("club");
   const isAdmin = await isAdminAuthenticated();
-  await incrementPageView(db, "club");
-  const clubs = await listClubsWithStats(db, isAdmin);
+  const clubs = isAdmin
+    ? await listClubsWithStats(await getReadyDb(), true)
+    : await getCachedPublicClubs();
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">

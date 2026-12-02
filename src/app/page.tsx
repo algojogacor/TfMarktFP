@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { count, desc, eq } from "drizzle-orm";
 import {
   ArrowRight,
   Award,
@@ -9,49 +8,24 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
-import { getReadyDb } from "@/db/ensure";
-import {
-  clubs,
-  mediaPosts,
-  players,
-  sparringListings,
-  tournaments,
-  transfers,
-} from "@/db/schema";
+import { getCachedHomeSummary, trackPageViewAsync } from "@/lib/cache";
 import { formatRupiah } from "@/lib/domain/pricing";
-import { incrementPageView } from "@/lib/services/analytics";
 import { Badge, Card, StatTile } from "@/components/ui/primitives";
 import { HomeSpotlight } from "@/components/three/HomeSpotlight";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const db = await getReadyDb();
-  const [
+  trackPageViewAsync("home");
+  const {
     views,
-    playerCountRows,
-    clubCountRows,
-    sparringCountRows,
-    tournamentCountRows,
+    totalPlayers,
+    totalClubs,
+    openSparring,
+    totalTournaments,
     recentMedia,
     recentTransfers,
-  ] = await Promise.all([
-    incrementPageView(db, "home"),
-    db.select({ value: count() }).from(players).where(eq(players.active, true)),
-    db.select({ value: count() }).from(clubs),
-    db
-      .select({ value: count() })
-      .from(sparringListings)
-      .where(eq(sparringListings.status, "Buka")),
-    db.select({ value: count() }).from(tournaments),
-    db.select().from(mediaPosts).orderBy(desc(mediaPosts.createdAt)).limit(4),
-    db.select().from(transfers).orderBy(desc(transfers.createdAt)).limit(4),
-  ]);
-
-  const totalPlayers = playerCountRows[0]?.value ?? 0;
-  const totalClubs = clubCountRows[0]?.value ?? 0;
-  const openSparring = sparringCountRows[0]?.value ?? 0;
-  const totalTournaments = tournamentCountRows[0]?.value ?? 0;
+  } = await getCachedHomeSummary();
 
   return (
     <main className="mx-auto max-w-7xl space-y-10 px-4 py-8">

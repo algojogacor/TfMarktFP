@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createTestDb } from "@/db/test-utils";
 import {
+  getPageViewCount,
   getViewAnalytics,
   incrementPageView,
   listRecentAuditLogs,
@@ -11,8 +12,10 @@ describe("analytics & audit_logs service", () => {
   it("increments page views atomically and aggregates totals", async () => {
     const { db, close } = await createTestDb();
     try {
+      expect(await getPageViewCount(db, "home")).toBe(0);
       expect(await incrementPageView(db, "home")).toBe(1);
       expect(await incrementPageView(db, "home")).toBe(2);
+      expect(await getPageViewCount(db, "home")).toBe(2);
       expect(await incrementPageView(db, "aturan")).toBe(1);
 
       const stats = await getViewAnalytics(db);

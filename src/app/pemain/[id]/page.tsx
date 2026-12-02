@@ -26,17 +26,18 @@ export default async function PlayerDetailPage({
   const { id } = await params;
   const db = await getReadyDb();
   const isAdmin = await isAdminAuthenticated();
-  const player = await getPlayerById(db, id, isAdmin);
+  const [player, history] = await Promise.all([
+    getPlayerById(db, id, isAdmin),
+    db
+      .select()
+      .from(transfers)
+      .where(eq(transfers.playerId, id))
+      .orderBy(desc(transfers.createdAt))
+      .limit(10),
+  ]);
   if (!player) {
     notFound();
   }
-
-  const history = await db
-    .select()
-    .from(transfers)
-    .where(eq(transfers.playerId, player.id))
-    .orderBy(desc(transfers.createdAt))
-    .limit(10);
 
   const waAdminNegotiate = toWhatsAppUrl(
     COMMUNITY_CONTACT.adminWhatsappDigits,

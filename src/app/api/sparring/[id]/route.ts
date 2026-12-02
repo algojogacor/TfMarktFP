@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { jsonError, ServiceError } from "@/lib/services/http";
 import {
   deleteSparringListing,
@@ -20,6 +21,7 @@ export async function PATCH(
     const { status } = sparringStatusUpdateSchema.parse(await request.json());
     const db = await getReadyDb();
     const listing = await updateSparringStatus(db, id, status);
+    revalidateMarketTags(CACHE_TAGS.sparring, CACHE_TAGS.home);
     return NextResponse.json({ listing });
   } catch (err) {
     return jsonError(err);
@@ -37,6 +39,7 @@ export async function DELETE(
     const { id } = await context.params;
     const db = await getReadyDb();
     await deleteSparringListing(db, id);
+    revalidateMarketTags(CACHE_TAGS.sparring, CACHE_TAGS.home);
     return NextResponse.json({ deleted: true });
   } catch (err) {
     return jsonError(err);

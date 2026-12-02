@@ -72,22 +72,31 @@ export async function getPlayerById(
   isAdmin: boolean
 ): Promise<PlayerDto | null> {
   const rows = await db
-    .select()
+    .select({
+      player: players,
+      clubId: clubs.id,
+      clubName: clubs.name,
+      clubTag: clubs.tag,
+    })
     .from(players)
+    .leftJoin(clubs, eq(players.clubId, clubs.id))
     .where(eq(players.id, id))
     .limit(1);
-  const row = rows[0];
-  if (!row) return null;
+  const hit = rows[0];
+  if (!hit) return null;
 
-  const clubRows = row.clubId
-    ? await db
-        .select({ id: clubs.id, name: clubs.name, tag: clubs.tag })
-        .from(clubs)
-        .where(eq(clubs.id, row.clubId))
-        .limit(1)
-    : [];
-  const clubMap = new Map(clubRows.map((c) => [c.id, c]));
-  return toPlayerDto(row, clubMap, isAdmin);
+  const clubMap = new Map<
+    string,
+    { readonly id: string; readonly name: string; readonly tag: string }
+  >();
+  if (hit.clubId && hit.clubName && hit.clubTag) {
+    clubMap.set(hit.clubId, {
+      id: hit.clubId,
+      name: hit.clubName,
+      tag: hit.clubTag,
+    });
+  }
+  return toPlayerDto(hit.player, clubMap, isAdmin);
 }
 
 export async function registerPlayer(

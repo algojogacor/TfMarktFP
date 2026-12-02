@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { jsonError } from "@/lib/services/http";
 import {
   createTournament,
@@ -24,6 +25,11 @@ export async function POST(request: Request) {
     const parsed = tournamentCreateSchema.parse(await request.json());
     const db = await getReadyDb();
     const created = await createTournament(db, parsed, isAdmin);
+    revalidateMarketTags(
+      CACHE_TAGS.tournaments,
+      CACHE_TAGS.media,
+      CACHE_TAGS.home
+    );
     return NextResponse.json({ tournament: created }, { status: 201 });
   } catch (err) {
     return jsonError(err);

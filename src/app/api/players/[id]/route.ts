@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { jsonError, ServiceError } from "@/lib/services/http";
 import {
   adminDeletePlayer,
@@ -39,6 +40,12 @@ export async function PATCH(
     const patch = playerAdminUpdateSchema.parse(await request.json());
     const db = await getReadyDb();
     const updated = await adminUpdatePlayer(db, id, patch);
+    revalidateMarketTags(
+      CACHE_TAGS.players,
+      CACHE_TAGS.clubs,
+      CACHE_TAGS.media,
+      CACHE_TAGS.home
+    );
     return NextResponse.json({ player: updated });
   } catch (err) {
     return jsonError(err);
@@ -56,6 +63,7 @@ export async function DELETE(
     const { id } = await context.params;
     const db = await getReadyDb();
     await adminDeletePlayer(db, id);
+    revalidateMarketTags(CACHE_TAGS.players, CACHE_TAGS.clubs, CACHE_TAGS.home);
     return NextResponse.json({ deleted: true });
   } catch (err) {
     return jsonError(err);

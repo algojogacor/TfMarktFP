@@ -3,7 +3,7 @@ import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
-import { incrementPageView } from "@/lib/services/analytics";
+import { getCachedPublicPlayers, trackPageViewAsync } from "@/lib/cache";
 import { listPlayers } from "@/lib/services/players";
 import { SectionHeader } from "@/components/ui/primitives";
 import { PlayerCatalogClient } from "@/components/players/PlayerCatalogClient";
@@ -17,10 +17,11 @@ export const metadata: Metadata = {
 };
 
 export default async function PemainPage() {
-  const db = await getReadyDb();
+  trackPageViewAsync("pemain");
   const isAdmin = await isAdminAuthenticated();
-  await incrementPageView(db, "pemain");
-  const players = await listPlayers(db, { isAdmin, sort: "transfer" });
+  const players = isAdmin
+    ? await listPlayers(await getReadyDb(), { isAdmin: true, sort: "transfer" })
+    : await getCachedPublicPlayers();
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">

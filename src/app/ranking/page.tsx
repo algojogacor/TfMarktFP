@@ -3,8 +3,8 @@ import Link from "next/link";
 import { CheckCircle2, UserPlus } from "lucide-react";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { getCachedPublicPlayers, trackPageViewAsync } from "@/lib/cache";
 import { formatRupiah } from "@/lib/domain/pricing";
-import { incrementPageView } from "@/lib/services/analytics";
 import { listPlayers } from "@/lib/services/players";
 import {
   Badge,
@@ -22,10 +22,11 @@ export const metadata: Metadata = {
 };
 
 export default async function RankingPage() {
-  const db = await getReadyDb();
+  trackPageViewAsync("ranking");
   const isAdmin = await isAdminAuthenticated();
-  await incrementPageView(db, "ranking");
-  const players = await listPlayers(db, { isAdmin, sort: "transfer" });
+  const players = isAdmin
+    ? await listPlayers(await getReadyDb(), { isAdmin: true, sort: "transfer" })
+    : await getCachedPublicPlayers();
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">

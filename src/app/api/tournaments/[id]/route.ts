@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { jsonError, ServiceError } from "@/lib/services/http";
 import {
   advanceTournamentStage,
@@ -72,6 +73,7 @@ export async function PATCH(
       await recordPlayerStat(db, id, body, isAdmin);
     }
 
+    revalidateMarketTags(CACHE_TAGS.tournaments, CACHE_TAGS.home);
     const detail = await getTournamentDetail(db, id);
     return NextResponse.json({ tournament: detail });
   } catch (err) {

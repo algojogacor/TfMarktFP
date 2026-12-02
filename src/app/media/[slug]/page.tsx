@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getReadyDb } from "@/db/ensure";
+import { trackMediaViewAsync } from "@/lib/cache";
 import { getCharacterByKey } from "@/lib/domain/characters";
 import { buildTikTokCaption, getMediaBySlug } from "@/lib/services/media";
 import { Badge, Card } from "@/components/ui/primitives";
@@ -21,8 +22,9 @@ export default async function MediaDetailPage({
 }) {
   const { slug } = await params;
   const db = await getReadyDb();
-  const post = await getMediaBySlug(db, slug, true);
+  const post = await getMediaBySlug(db, slug, false);
   if (!post) notFound();
+  trackMediaViewAsync(post.id);
 
   const siteUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"

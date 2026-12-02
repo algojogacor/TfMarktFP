@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getReadyDb } from "@/db/ensure";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { jsonError } from "@/lib/services/http";
 import {
   createSparringListing,
@@ -22,6 +23,11 @@ export async function POST(request: Request) {
     const parsed = sparringCreateSchema.parse(await request.json());
     const db = await getReadyDb();
     const listing = await createSparringListing(db, parsed);
+    revalidateMarketTags(
+      CACHE_TAGS.sparring,
+      CACHE_TAGS.media,
+      CACHE_TAGS.home
+    );
     return NextResponse.json({ listing }, { status: 201 });
   } catch (err) {
     return jsonError(err);

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { getReadyDb } from "@/db/ensure";
-import { incrementPageView } from "@/lib/services/analytics";
-import { checkFeatureAvailability } from "@/lib/services/schedules";
-import { listSparringListings } from "@/lib/services/sparring";
+import {
+  getCachedSparringListings,
+  getCachedSparringSchedule,
+  trackPageViewAsync,
+} from "@/lib/cache";
+import { evaluateSchedule } from "@/lib/domain/schedule";
 import { SectionHeader } from "@/components/ui/primitives";
 import { SparringBoardClient } from "@/components/sparring/SparringBoardClient";
 
@@ -15,12 +17,12 @@ export const metadata: Metadata = {
 };
 
 export default async function SparringPage() {
-  const db = await getReadyDb();
-  await incrementPageView(db, "sparring");
-  const [listings, schedule] = await Promise.all([
-    listSparringListings(db),
-    checkFeatureAvailability(db, "sparring"),
+  trackPageViewAsync("sparring");
+  const [listings, scheduleConfig] = await Promise.all([
+    getCachedSparringListings(),
+    getCachedSparringSchedule(),
   ]);
+  const evaluation = evaluateSchedule(scheduleConfig, new Date());
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
@@ -29,10 +31,7 @@ export default async function SparringPage() {
         title="Sparring Board Flash Peak"
         description="Temukan lawan tanding dan hubungi manajemen tim langsung lewat WhatsApp. Jadwal buka–tutup dikendalikan Admin berdasarkan waktu WIB."
       />
-      <SparringBoardClient
-        listings={listings}
-        availability={schedule.evaluation}
-      />
+      <SparringBoardClient listings={listings} availability={evaluation} />
     </main>
   );
 }

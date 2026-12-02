@@ -46,7 +46,7 @@ export async function incrementPageView(
 ): Promise<number> {
   const normalized = pageKey.trim().toLowerCase().slice(0, 64) || "home";
   const now = new Date();
-  await db
+  const rows = await db
     .insert(pageViews)
     .values({ pageKey: normalized, views: 1, updatedAt: now })
     .onConflictDoUpdate({
@@ -55,13 +55,22 @@ export async function incrementPageView(
         views: sql`${pageViews.views} + 1`,
         updatedAt: now,
       },
-    });
+    })
+    .returning({ views: pageViews.views });
+  return rows[0]?.views ?? 1;
+}
+
+export async function getPageViewCount(
+  db: AppDb,
+  pageKey: string
+): Promise<number> {
+  const normalized = pageKey.trim().toLowerCase().slice(0, 64) || "home";
   const rows = await db
-    .select()
+    .select({ views: pageViews.views })
     .from(pageViews)
     .where(sql`${pageViews.pageKey} = ${normalized}`)
     .limit(1);
-  return rows[0]?.views ?? 1;
+  return rows[0]?.views ?? 0;
 }
 
 export async function getViewAnalytics(db: AppDb): Promise<{

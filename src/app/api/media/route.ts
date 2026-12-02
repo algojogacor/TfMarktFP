@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
+import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { sendTelegramAnnouncement } from "@/lib/integrations/telegram";
 import { jsonError, ServiceError } from "@/lib/services/http";
 import { createAdminMediaPost, listMediaPosts } from "@/lib/services/media";
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
     const parsed = mediaCreateSchema.parse(await request.json());
     const db = await getReadyDb();
     const post = await createAdminMediaPost(db, parsed);
+    revalidateMarketTags(CACHE_TAGS.media, CACHE_TAGS.home);
     const siteUrl = (
       process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
     ).replace(/\/+$/, "");

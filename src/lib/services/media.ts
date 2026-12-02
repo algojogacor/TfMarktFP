@@ -74,6 +74,16 @@ export async function listMediaPosts(
   return filtered.map(toMediaDto);
 }
 
+export async function incrementMediaPostView(
+  db: AppDb,
+  postId: string
+): Promise<void> {
+  await db
+    .update(mediaPosts)
+    .set({ views: sql`${mediaPosts.views} + 1` })
+    .where(eq(mediaPosts.id, postId));
+}
+
 export async function getMediaBySlug(
   db: AppDb,
   slug: string,
@@ -88,10 +98,7 @@ export async function getMediaBySlug(
   if (!row) return null;
 
   if (incrementView) {
-    await db
-      .update(mediaPosts)
-      .set({ views: sql`${mediaPosts.views} + 1` })
-      .where(eq(mediaPosts.id, row.id));
+    await incrementMediaPostView(db, row.id);
     return toMediaDto({ ...row, views: row.views + 1 });
   }
   return toMediaDto(row);

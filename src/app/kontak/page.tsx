@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { ExternalLink, MessageCircle, QrCode, ShieldCheck } from "lucide-react";
-import { getReadyDb } from "@/db/ensure";
+import { getCachedViewAnalytics, trackPageViewAsync } from "@/lib/cache";
 import { COMMUNITY_CONTACT, toWhatsAppUrl } from "@/lib/domain/characters";
-import { getViewAnalytics, incrementPageView } from "@/lib/services/analytics";
 import { Badge, Card, SectionHeader } from "@/components/ui/primitives";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function KontakPage() {
-  const db = await getReadyDb();
-  await incrementPageView(db, "kontak");
-  const analytics = await getViewAnalytics(db);
+  trackPageViewAsync("kontak");
+  const analytics = await getCachedViewAnalytics();
 
   const waUrl = toWhatsAppUrl(
     COMMUNITY_CONTACT.adminWhatsappDigits,

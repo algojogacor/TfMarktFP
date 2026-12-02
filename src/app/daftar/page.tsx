@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { getReadyDb } from "@/db/ensure";
-import { listClubsWithStats } from "@/lib/services/clubs";
+import { getCachedClubOptions } from "@/lib/cache";
 import { SectionHeader } from "@/components/ui/primitives";
 import { RegisterPlayerForm } from "@/components/players/RegisterPlayerForm";
 
@@ -13,8 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DaftarPage() {
-  const db = await getReadyDb();
-  const clubs = await listClubsWithStats(db, false);
+  const clubs = await getCachedClubOptions();
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
@@ -23,9 +21,7 @@ export default async function DaftarPage() {
         title="Daftar Player ke Transfermarkt Flash Peak"
         description="Formulir pendaftaran selalu terbuka. Profil yang masuk akan ditinjau dan diverifikasi Admin berdasarkan data season terbaru."
       />
-      <RegisterPlayerForm
-        clubs={clubs.map((c) => ({ id: c.id, name: c.name, tag: c.tag }))}
-      />
+      <RegisterPlayerForm clubs={clubs} />
     </main>
   );
 }
