@@ -4,6 +4,25 @@
 
 ## Log Entries
 
+### 2026-12-02 18:01 — Complete Slice 9: Stateless Telegram Bot Notifier, Security Headers & Full Codebase Hardening
+- **Summary:** Completed the end-to-end Transfermarkt Flash Peak platform on branch `feat/telegram-bot-and-hardening` by wiring the stateless Telegram Bot notifier (`Poster + Caption + Link`) into official transfers and Admin media posts, adding HTTP security headers in `next.config.ts`, exposing Admin Master Committee Code management in `/admin`, and refactoring oversized services/components for modularity.
+- **Changes:**
+  - `src/lib/integrations/telegram.ts` & `telegram.test.ts` — Stateless Telegram Bot API client (`sendPhoto` / `sendMessage`) with HTML escaping, graceful unconfigured no-op, and non-blocking error logging.
+  - `src/app/api/transfers/route.ts` & `src/app/api/media/route.ts` — Trigger Telegram announcements automatically on confirmed transfers and Admin news posts.
+  - `next.config.ts` — Added `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy` security headers alongside immutable `/assets/*` caching.
+  - `src/components/admin/AdminMasterCodeCard.tsx` wired into `AdminSchedulesTab.tsx`.
+  - Modular refactor (`safe-refactor`): extracted `players-dto.ts`, `tournaments-auth.ts`, `tournaments-advance.ts`, `TournamentStandingsTable.tsx`, `TournamentStatsVoteTab.tsx`, `SparringCreateForm.tsx`, and `RegisterValuationSidebar.tsx`.
+- **Skills Used:** `telegram-bot-builder`, `sharp-edges`, `ponytail-review`, `safe-refactor`, `manual-qa-checklist`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` (`tsc --noEmit`) — PASS (exit 0)
+  - `npm run lint` (`eslint .`) — PASS (exit 0, zero `any`)
+  - `npm test` (`vitest run`) — PASS (14 test files, 53/53 tests passed)
+  - `npm run build` (`next build`) — PASS (exit 0, 31 app & API routes, 103 kB shared JS)
+- **Manual QA Checklist:** Delivered to Arya in final response following `docs/QA_CHECKLIST_TEMPLATE.md`.
+- **Open Risks / Next Steps:**
+  - Configure `.env.local` (for local Admin testing) and Vercel Production env vars (`TURSO_*`, `ADMIN_AUTH_SECRET`, `ADMIN_PIN_HASH`, `CLOUDINARY_*`, optional `TELEGRAM_*`), then push to Git remote and connect custom `.my.id` domain.
+  - Two form-heavy JSX files (`RegisterPlayerForm.tsx` at 424 lines, `TournamentDetailClient.tsx` at 409 lines) remain slightly above the 350-line soft/hard target solely due to Prettier multi-line JSX attributes; all domain, auth, validator, API, and service modules are strictly under 350 lines.
+
 ### 2026-12-02 17:54 — Complete Slice 8: 3-Mode Tournament Engine API & UI (Liga, Cup, RR-KO)
 - **Summary:** Implemented the complete 3-mode Tournament platform (`liga`, `cup` with BYE & penalty tiebreaks, `rrko` Group A/B → Semifinals → Final), server-verified Master/Tournament Committee Code access control, public team/player registration (up to 100 teams), live standings, player stat leaderboards, and 1-voter-per-tournament Best Player Voting on branch `feat/tournaments-3mode`.
 - **Changes:**

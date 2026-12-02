@@ -10,6 +10,7 @@ import {
 } from "@/lib/domain/schedule";
 import type { SparringDto } from "@/lib/services/sparring";
 import { Card, ErrorState } from "@/components/ui/primitives";
+import { AdminMasterCodeCard } from "./AdminMasterCodeCard";
 
 function ScheduleEditorCard({
   feature,
@@ -218,6 +219,8 @@ export function AdminSchedulesTab({
           initial={sparringSchedule}
         />
       </div>
+
+      <AdminMasterCodeCard />
 
       <Card className="space-y-3">
         <h3 className="text-base font-bold text-[var(--color-ink)]">
