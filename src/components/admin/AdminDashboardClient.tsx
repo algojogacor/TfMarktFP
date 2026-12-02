@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
+import type { ScheduleConfig } from "@/lib/domain/schedule";
 import type { ClubDto } from "@/lib/services/clubs";
 import type { PlayerDto } from "@/lib/services/players";
+import type { SparringDto } from "@/lib/services/sparring";
 import { Badge, Card, StatTile } from "@/components/ui/primitives";
 import { AdminClubsTab } from "./AdminClubsTab";
 import { AdminPlayersTab } from "./AdminPlayersTab";
+import { AdminSchedulesTab } from "./AdminSchedulesTab";
 import { AdminTransferMediaTab } from "./AdminTransferMediaTab";
 
 interface AuditItem {
@@ -21,18 +24,24 @@ interface AuditItem {
 export function AdminDashboardClient({
   players,
   clubs,
+  sparrings,
+  sparringSchedule,
+  transferSchedule,
   auditLogs,
   totalViews,
 }: {
   readonly players: readonly PlayerDto[];
   readonly clubs: readonly ClubDto[];
+  readonly sparrings: readonly SparringDto[];
+  readonly sparringSchedule: ScheduleConfig;
+  readonly transferSchedule: ScheduleConfig;
   readonly auditLogs: readonly AuditItem[];
   readonly totalViews: number;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"players" | "clubs" | "transfer" | "audit">(
-    "players"
-  );
+  const [tab, setTab] = useState<
+    "players" | "clubs" | "transfer" | "schedules" | "audit"
+  >("players");
   const pendingCount = players.filter((p) => !p.verified).length;
 
   async function handleLogout() {
@@ -49,6 +58,7 @@ export function AdminDashboardClient({
               ["players", `Pemain (${players.length})`],
               ["clubs", `Club (${clubs.length})`],
               ["transfer", "Transfer & Media"],
+              ["schedules", "Jadwal WIB & Sparring"],
               ["audit", `Riwayat Aktivitas (${auditLogs.length})`],
             ] as const
           ).map(([key, label]) => (
@@ -91,6 +101,13 @@ export function AdminDashboardClient({
       {tab === "clubs" ? <AdminClubsTab clubs={clubs} /> : null}
       {tab === "transfer" ? (
         <AdminTransferMediaTab players={players} clubs={clubs} />
+      ) : null}
+      {tab === "schedules" ? (
+        <AdminSchedulesTab
+          sparringSchedule={sparringSchedule}
+          transferSchedule={transferSchedule}
+          sparrings={sparrings}
+        />
       ) : null}
       {tab === "audit" ? (
         <Card className="space-y-2.5">

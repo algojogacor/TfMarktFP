@@ -7,6 +7,8 @@ import {
 } from "@/lib/services/analytics";
 import { listClubsWithStats } from "@/lib/services/clubs";
 import { listPlayers } from "@/lib/services/players";
+import { getScheduleConfig } from "@/lib/services/schedules";
+import { listSparringListings } from "@/lib/services/sparring";
 import { SectionHeader } from "@/components/ui/primitives";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
@@ -29,9 +31,20 @@ export default async function AdminPage() {
   }
 
   const db = await getReadyDb();
-  const [players, clubs, logs, analytics] = await Promise.all([
+  const [
+    players,
+    clubs,
+    sparrings,
+    sparringSchedule,
+    transferSchedule,
+    logs,
+    analytics,
+  ] = await Promise.all([
     listPlayers(db, { isAdmin: true, includeInactive: true }),
     listClubsWithStats(db, true),
+    listSparringListings(db),
+    getScheduleConfig(db, "sparring"),
+    getScheduleConfig(db, "transfer"),
     listRecentAuditLogs(db, 60),
     getViewAnalytics(db),
   ]);
@@ -41,11 +54,14 @@ export default async function AdminPage() {
       <SectionHeader
         eyebrow="Otorisasi Server-Side Aktif"
         title="Panel Manajemen Admin"
-        description="Verifikasi player, kelola club, pantau analitik tayangan, dan tinjau riwayat aktivitas sistem."
+        description="Verifikasi player, kelola club, eksekusi transfer, publikasi media, jadwal buka–tutup WIB, dan riwayat aktivitas."
       />
       <AdminDashboardClient
         players={players}
         clubs={clubs}
+        sparrings={sparrings}
+        sparringSchedule={sparringSchedule}
+        transferSchedule={transferSchedule}
         auditLogs={logs.map((l) => ({
           id: l.id,
           category: l.category,
