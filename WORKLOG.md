@@ -1,8 +1,44 @@
 # WORKLOG — Transfermarkt Flash Peak
 
-> **Policy:** Reverse chronological order (newest entry immediately below `## Log Entries`). English only. Record only verified work, exact commands run, and honest open risks.
+> **Policy:** Reverse chronological order (newest entry immediately below `## Log Entries
+
+### 2026-12-02 17:24 — Complete Slice 2: Modular Turso/Drizzle Schema, Auth Crypto/Sessions & Zod Validators
+- **Summary:** Implemented the normalized 14-table SQLite/Turso Drizzle schema, initial SQL migration, isolated in-memory DB test harness, server-side `scrypt` + `timingSafeEqual` + signed HTTP-only cookie auth, strict Zod v4 boundary validators, and dev seed/PIN-hash CLI scripts on branch `feat/db-schema-and-auth`.
+- **Changes:**
+  - `src/db/schema/` (`clubs.ts`, `players.ts`, `transfers.ts`, `media.ts`, `sparring.ts`, `tournaments.ts`, `system.ts`, `index.ts`) — Split domain schemas with FKs, unique indexes (`uid`, `nick_lower`, `trn_votes_one_per_voter_idx`), `audit_logs`, and `page_views`.
+  - `src/db/migrations/0000_rich_loners.sql`, `src/db/client.ts`, `src/db/migrate.ts`, `src/db/test-utils.ts`, `src/db/schema.test.ts`.
+  - `src/lib/auth/` (`crypto.ts`, `session.ts`, `cookies.ts`, `auth.test.ts`) — Salted `scrypt` secret hashing, constant-time HMAC-SHA256 signed session tokens, fail-closed verification, and HTTP-only cookie helpers.
+  - `src/lib/validators/` (`common.ts`, `player.ts`, `club.ts`, `transfer-media.ts`, `sparring-schedule.ts`, `tournament.ts`, `index.ts`, `validators.test.ts`) — Strict Zod v4 validation for all API payloads, rejecting out-of-range ratings, <25 WC stars, malformed phone numbers, and non-http(s) URLs.
+  - `scripts/hash-pin.ts` (`npm run auth:hash`) & `scripts/seed.ts` (`npm run db:seed`).
+- **Skills Used:** `turso-cloudinary-patterns`, `drizzle-orm-expert`, `sharp-edges`, `test-driven-development`, `verification-before-completion`
+- **Verification:**
+  - `npm run db:generate` — PASS (14 tables, `0000_rich_loners.sql`)
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (7 test files, 40/40 tests passed)
+  - `npm run build` — PASS (exit 0)
+- **Open Risks / Next Steps:**
+  - Proceed to Slice 3 (`feat/design-system-shell`): White–Green editorial design system, brand asset extraction from prototype, responsive App Shell + persistent Mode Hemat (2D/3D) toggle, Beranda, `/aturan`, and `/kontak`.`). English only. Record only verified work, exact commands run, and honest open risks.
 
 ## Log Entries
+
+### 2026-12-02 17:24 — Complete Slice 2: Modular Turso/Drizzle Schema, Auth Crypto/Sessions & Zod Validators
+- **Summary:** Implemented the normalized 14-table SQLite/Turso Drizzle schema, initial SQL migration, isolated in-memory DB test harness, server-side `scrypt` + `timingSafeEqual` + signed HTTP-only cookie auth, strict Zod v4 boundary validators, and dev seed/PIN-hash CLI scripts on branch `feat/db-schema-and-auth`.
+- **Changes:**
+  - `src/db/schema/` (`clubs.ts`, `players.ts`, `transfers.ts`, `media.ts`, `sparring.ts`, `tournaments.ts`, `system.ts`, `index.ts`) — Split domain schemas with FKs, unique indexes (`uid`, `nick_lower`, `trn_votes_one_per_voter_idx`), `audit_logs`, and `page_views`.
+  - `src/db/migrations/0000_rich_loners.sql`, `src/db/client.ts`, `src/db/migrate.ts`, `src/db/test-utils.ts`, `src/db/schema.test.ts`.
+  - `src/lib/auth/` (`crypto.ts`, `session.ts`, `cookies.ts`, `auth.test.ts`) — Salted `scrypt` secret hashing, constant-time HMAC-SHA256 signed session tokens, fail-closed verification, and HTTP-only cookie helpers.
+  - `src/lib/validators/` (`common.ts`, `player.ts`, `club.ts`, `transfer-media.ts`, `sparring-schedule.ts`, `tournament.ts`, `index.ts`, `validators.test.ts`) — Strict Zod v4 validation for all API payloads, rejecting out-of-range ratings, <25 WC stars, malformed phone numbers, and non-http(s) URLs.
+  - `scripts/hash-pin.ts` (`npm run auth:hash`) & `scripts/seed.ts` (`npm run db:seed`).
+- **Skills Used:** `turso-cloudinary-patterns`, `drizzle-orm-expert`, `sharp-edges`, `test-driven-development`, `verification-before-completion`
+- **Verification:**
+  - `npm run db:generate` — PASS (14 tables, `0000_rich_loners.sql`)
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (7 test files, 40/40 tests passed)
+  - `npm run build` — PASS (exit 0)
+- **Open Risks / Next Steps:**
+  - Proceed to Slice 3 (`feat/design-system-shell`): White–Green editorial design system, brand asset extraction from prototype, responsive App Shell + persistent Mode Hemat (2D/3D) toggle, Beranda, `/aturan`, and `/kontak`.
 
 ### 2026-12-02 17:17 — Complete Slice 1: Core Next.js Scaffold & Pure Domain Engine (TDD)
 - **Summary:** Scaffolded the Next.js 15 App Router + React 19 + TypeScript strict + Tailwind CSS v4 + Drizzle/Turso + Vitest + Husky pre-commit foundation on branch `feat/core-scaffold-domain` and built the entire pure domain layer (`pricing`, `characters`, `schedule`, `tournament`) using strict TDD.
