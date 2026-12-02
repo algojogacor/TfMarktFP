@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getReadyDb } from "@/db/ensure";
+import { isAdminAuthenticated } from "@/lib/auth/cookies";
 import { CACHE_TAGS, revalidateMarketTags } from "@/lib/cache";
 import { jsonError } from "@/lib/services/http";
 import {
   registerTournamentPlayer,
   registerTournamentTeam,
 } from "@/lib/services/tournaments-actions";
+import { assertCanManageTournament } from "@/lib/services/tournaments-auth";
 import {
   tournamentPlayerRegisterSchema,
   tournamentTeamRegisterSchema,
@@ -27,7 +29,18 @@ export async function POST(
     const db = await getReadyDb();
 
     if (parsed.kind === "team") {
-      const team = await registerTournamentTeam(db, id, parsed);
+      let isVerifiedByPanitia = await isAdminAuthenticated();
+      if (!isVerifiedByPanitia && parsed.committeeCode) {
+        try {
+          await assertCanManageTournament(db, id, false, parsed.committeeCode);
+          isVerifiedByPanitia = true;
+        } catch {
+          isVerifiedByPanitia = false;
+        }
+      }
+      const team = await registerTournamentTeam(db, id, parsed, {
+        isVerifiedByPanitia,
+      });
       revalidateMarketTags(CACHE_TAGS.tournaments, CACHE_TAGS.home);
       return NextResponse.json({ team }, { status: 201 });
     }

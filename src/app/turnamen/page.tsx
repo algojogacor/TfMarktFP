@@ -24,7 +24,7 @@ export default async function TurnamenPage() {
       <SectionHeader
         eyebrow="Kompetisi Komunitas"
         title="Turnamen 3 Mode Flash Peak"
-        description="Mendukung hingga 100 tim per turnamen dengan format Liga, Cup Knockout, dan Round Robin – Knock Out (RR-KO), lengkap dengan leaderboard dan voting Best Player."
+        description="Mendukung hingga 100 tim per turnamen dengan format Liga, CUP Sistem Grup (multi-grup ke babak gugur), dan RR-KO, lengkap dengan leaderboard, podium juara, serta voting Best Player."
       />
       <TournamentListClient tournaments={items} isAdmin={isAdmin} />
     </main>

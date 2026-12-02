@@ -13,6 +13,19 @@ export const tournaments = sqliteTable("tournaments", {
   status: text("status").notNull().default("Pendaftaran"),
   maxTeams: integer("max_teams").notNull().default(16),
   description: text("description"),
+  organizerName: text("organizer_name"),
+  bannerUrl: text("banner_url"),
+  bannerPublicId: text("banner_public_id"),
+  prizePool: text("prize_pool"),
+  entryFee: text("entry_fee"),
+  contactWhatsapp: text("contact_whatsapp"),
+  groupSize: integer("group_size").notNull().default(4),
+  doubleLeg: integer("double_leg", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  thirdPlaceMatch: integer("third_place_match", { mode: "boolean" })
+    .notNull()
+    .default(true),
   committeeCodeHash: text("committee_code_hash").notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
@@ -30,7 +43,8 @@ export const tournamentTeams = sqliteTable(
     managerName: text("manager_name"),
     contact: text("contact"),
     logoUrl: text("logo_url"),
-    groupName: text("group_name"), // Grup A | Grup B | null
+    groupName: text("group_name"), // Grup A .. Grup Y | null
+    verified: integer("verified", { mode: "boolean" }).notNull().default(true),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (table) => [
@@ -68,6 +82,8 @@ export const tournamentMatches = sqliteTable(
       .references(() => tournaments.id, { onDelete: "cascade" }),
     roundOrder: integer("round_order").notNull().default(1),
     roundName: text("round_name").notNull(),
+    stage: text("stage").notNull().default("group"), // league | group | knockout | third_place | final
+    matchday: integer("matchday").notNull().default(1),
     homeTeam: text("home_team").notNull(),
     awayTeam: text("away_team").notNull(),
     homeGoals: integer("home_goals").notNull().default(0),

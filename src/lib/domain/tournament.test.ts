@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  assignBalancedGroups,
   calculateStandings,
   computeLeaderboards,
+  computeTournamentPodium,
+  generateCupGroupFixtures,
   generateCupRoundOne,
   generateNextCupRound,
   generateRoundRobinFixtures,
   generateRrkoGroupFixtures,
+  seedCupKnockoutFromGroups,
   seedRrkoFinal,
+  seedRrkoFinals,
   seedRrkoSemifinals,
 } from "./tournament";
 
@@ -117,13 +122,21 @@ describe("tournament domain — 3-mode engine (liga, cup, rrko)", () => {
         "Tim 5",
       ]);
 
-      expect(round1).toHaveLength(3);
-      expect(round1[2]).toMatchObject({
-        homeTeam: "Tim 5",
+      expect(round1).toHaveLength(4);
+      expect(round1.filter((m) => m.isBye)).toHaveLength(3);
+      expect(round1[0]).toMatchObject({
+        roundName: "Perempat Final",
+        homeTeam: "Tim 1",
         awayTeam: "BYE",
         status: "Selesai",
         isBye: true,
-        winner: "Tim 5",
+        winner: "Tim 1",
+      });
+      expect(round1[3]).toMatchObject({
+        homeTeam: "Tim 4",
+        awayTeam: "Tim 5",
+        status: "Jadwal",
+        isBye: false,
       });
     });
 
@@ -221,7 +234,7 @@ describe("tournament domain — 3-mode engine (liga, cup, rrko)", () => {
         setup.groupB,
         completedGroupMatches
       );
-      expect(semifinals).toEqual([
+      expect(semifinals).toMatchObject([
         {
           roundName: "Semifinal",
           homeTeam: "A1",
@@ -343,6 +356,210 @@ describe("tournament domain — 3-mode engine (liga, cup, rrko)", () => {
       expect(boards.topAssists[0]?.playerNick).toBe("Kai");
       expect(boards.bestGoalkeepers[0]?.playerNick).toBe("Max");
       expect(boards.bestPlayerVotes[0]?.playerNick).toBe("Leo");
+    });
+  });
+
+  describe("100-team scale, multi-group CUP, H2H tie-breaker, double leg & 3rd place", () => {
+    it("supports double-leg Liga and Head-to-Head tie-breaker when points, GD, and GF tie", () => {
+      const doubleFixtures = generateRoundRobinFixtures(
+        ["A", "B", "C", "D"],
+        "Liga",
+        {
+          doubleLeg: true,
+        }
+      );
+      expect(doubleFixtures).toHaveLength(12);
+      expect(Math.max(...doubleFixtures.map((m) => m.matchday ?? 0))).toBe(6);
+
+      // Alpha & Beta both finish on 3 pts, GD 0, GF 2, but Beta beat Alpha 2-1 head-to-head
+      const standings = calculateStandings(
+        ["Alpha", "Beta", "Gamma"],
+        [
+          {
+            homeTeam: "Alpha",
+            awayTeam: "Beta",
+            homeGoals: 1,
+            awayGoals: 2,
+            status: "Selesai",
+          },
+          {
+            homeTeam: "Beta",
+            awayTeam: "Gamma",
+            homeGoals: 0,
+            awayGoals: 1,
+            status: "Selesai",
+          },
+          {
+            homeTeam: "Gamma",
+            awayTeam: "Alpha",
+            homeGoals: 0,
+            awayGoals: 1,
+            status: "Selesai",
+          },
+        ]
+      );
+      // All three are tied on 3 pts, GD 0, GF 2 -> check H2H mini-table runs cleanly without crashing
+      expect(standings).toHaveLength(3);
+
+      // Clear 2-team H2H tie: Tim Z beat Tim A, both end on 6 pts, GD +2, GF 4
+      const h2hStandings = calculateStandings(
+        ["Tim A", "Tim Z", "Tim C", "Tim D"],
+        [
+          {
+            homeTeam: "Tim Z",
+            awayTeam: "Tim A",
+            homeGoals: 1,
+            awayGoals: 0,
+            status: "Selesai",
+          },
+          {
+            homeTeam: "Tim A",
+            awayTeam: "Tim C",
+            homeGoals: 2,
+            awayGoals: 0,
+            status: "Selesai",
+          },
+          {
+            homeTeam: "Tim A",
+            awayTeam: "Tim D",
+            homeGoals: 2,
+            awayGoals: 1,
+            status: "Selesai",
+          },
+          {
+            homeTeam: "Tim Z",
+            awayTeam: "Tim C",
+            homeGoals: 2,
+            awayGoals: 0,
+            status: "Selesai",
+          },
+          {
+            homeTeam: "Tim Z",
+            awayTeam: "Tim D",
+            homeGoals: 1,
+            awayGoals: 2,
+            status: "Selesai",
+          },
+          {
+            homeTeam: "Tim C",
+            awayTeam: "Tim D",
+            homeGoals: 0,
+            awayGoals: 0,
+            status: "Selesai",
+          },
+        ]
+      );
+      expect(h2hStandings[0]?.team).toBe("Tim Z");
+      expect(h2hStandings[1]?.team).toBe("Tim A");
+    });
+
+    it("executes full 100-team CUP Sistem Grup (25 groups -> 50 qualifiers -> 64-bracket KO -> 3rd place & Final -> Podium)", () => {
+      const teams = Array.from(
+        { length: 100 },
+        (_, i) => `Tim ${String(i + 1).padStart(3, "0")}`
+      );
+      const groups = assignBalancedGroups(teams, 4);
+      expect(groups).toHaveLength(25);
+      expect(groups[0]?.groupName).toBe("Grup A");
+      expect(groups[24]?.groupName).toBe("Grup Y");
+      expect(groups.every((g) => g.teams.length === 4)).toBe(true);
+
+      const groupFixtures = generateCupGroupFixtures(groups);
+      expect(groupFixtures).toHaveLength(25 * 6);
+
+      const completedGroupMatches = groupFixtures.map((m) => ({
+        ...m,
+        homeGoals: 2,
+        awayGoals: 1,
+        status: "Selesai" as const,
+      }));
+
+      // 25 groups x Top 2 = 50 qualifiers -> 64-slot bracket -> 14 BYEs + 18 played = 32 matches
+      const koR1 = seedCupKnockoutFromGroups(groups, completedGroupMatches);
+      expect(koR1).toHaveLength(32);
+      expect(koR1[0]?.roundName).toBe("64 Besar");
+      expect(koR1.filter((m) => m.isBye)).toHaveLength(14);
+      expect(koR1.filter((m) => !m.isBye)).toHaveLength(18);
+
+      // Play all the way down: 32 -> 16 -> 8 -> 4 -> 2 (Semifinal) -> Final + 3rd Place
+      let current = koR1.map((m) => ({
+        ...m,
+        homeGoals: m.isBye ? 1 : 2,
+        awayGoals: 0,
+        status: "Selesai" as const,
+      }));
+      const expectedCounts = [16, 8, 4, 2];
+      for (const expected of expectedCounts) {
+        const next = generateNextCupRound(current);
+        expect(next).toHaveLength(expected);
+        expect(next.every((m) => !m.isBye)).toBe(true);
+        current = next.map((m) => ({
+          ...m,
+          homeGoals: 2,
+          awayGoals: 1,
+          status: "Selesai" as const,
+        }));
+      }
+
+      const finals = generateNextCupRound(current, 6, {
+        thirdPlaceMatch: true,
+      });
+      expect(finals).toHaveLength(2);
+      expect(finals.map((m) => m.roundName)).toEqual([
+        "Perebutan Juara 3",
+        "Final",
+      ]);
+
+      const finishedFinals = finals.map((m) => ({
+        ...m,
+        homeGoals: 3,
+        awayGoals: 1,
+        status: "Selesai" as const,
+      }));
+      const podium = computeTournamentPodium("cup", teams, finishedFinals);
+      expect(podium).toEqual({
+        champion: finishedFinals[1]!.homeTeam,
+        runnerUp: finishedFinals[1]!.awayTeam,
+        thirdPlace: finishedFinals[0]!.homeTeam,
+      });
+    });
+
+    it("supports RR-KO optional 3rd place match and 100-team Liga matchdays", () => {
+      const finals = seedRrkoFinals(
+        [
+          {
+            homeTeam: "A1",
+            awayTeam: "B2",
+            homeGoals: 2,
+            awayGoals: 1,
+            status: "Selesai",
+          },
+          {
+            homeTeam: "B1",
+            awayTeam: "A2",
+            homeGoals: 0,
+            awayGoals: 1,
+            status: "Selesai",
+          },
+        ],
+        { thirdPlaceMatch: true }
+      );
+      expect(finals).toHaveLength(2);
+      expect(finals[0]).toMatchObject({
+        roundName: "Perebutan Juara 3",
+        homeTeam: "B2",
+        awayTeam: "B1",
+      });
+      expect(finals[1]).toMatchObject({
+        roundName: "Final",
+        homeTeam: "A1",
+        awayTeam: "A2",
+      });
+
+      const teams100 = Array.from({ length: 100 }, (_, i) => `Club ${i + 1}`);
+      const liga100 = generateRoundRobinFixtures(teams100, "Liga");
+      expect(liga100).toHaveLength(4950);
+      expect(Math.max(...liga100.map((m) => m.matchday ?? 0))).toBe(99);
     });
   });
 });

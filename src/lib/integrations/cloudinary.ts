@@ -5,6 +5,7 @@ export const UPLOAD_FOLDERS = [
   "avatars",
   "club-logos",
   "sparring-logos",
+  "tournaments",
   "media",
 ] as const;
 export type UploadFolder = (typeof UPLOAD_FOLDERS)[number];

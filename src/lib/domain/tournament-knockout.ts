@@ -1,22 +1,26 @@
-import {
-  calculateStandings,
-  generateRoundRobinFixtures,
-} from "./tournament-league";
+import { calculateStandings } from "./tournament-league";
 import {
   BYE_TEAM,
   MIN_TOURNAMENT_TEAMS,
   assertNonNegativeGoals,
   validateTeamList,
   type CupMatchDraft,
-  type MatchDraft,
   type MatchResultInput,
+  type PodiumSummary,
+  type TournamentFormat,
 } from "./tournament-types";
 
-function getCupRoundName(teamCount: number, fallbackIndex: number): string {
-  if (teamCount <= 2) return "Final";
-  if (teamCount <= 4) return "Semifinal";
-  if (teamCount <= 8) return "Perempat Final";
-  return `Babak ${fallbackIndex}`;
+export function nextPowerOfTwo(n: number): number {
+  let size = 2;
+  while (size < n) size *= 2;
+  return size;
+}
+
+export function getKnockoutRoundName(bracketSize: number): string {
+  if (bracketSize <= 2) return "Final";
+  if (bracketSize <= 4) return "Semifinal";
+  if (bracketSize <= 8) return "Perempat Final";
+  return `${bracketSize} Besar`;
 }
 
 export function resolveKnockoutWinner(match: MatchResultInput): string {
@@ -46,49 +50,60 @@ export function resolveKnockoutWinner(match: MatchResultInput): string {
   );
 }
 
-function pairKnockoutRound(
-  teams: readonly string[],
-  roundIndex: number
-): CupMatchDraft[] {
-  const roundName = getCupRoundName(teams.length, roundIndex);
-  const matches: CupMatchDraft[] = [];
-
-  for (let i = 0; i < teams.length; i += 2) {
-    const homeTeam = teams[i];
-    const awayTeam = teams[i + 1];
-    if (!homeTeam) continue;
-
-    if (!awayTeam) {
-      matches.push({
-        roundName,
-        homeTeam,
-        awayTeam: BYE_TEAM,
-        status: "Selesai",
-        isBye: true,
-        winner: homeTeam,
-      });
-    } else {
-      matches.push({
-        roundName,
-        homeTeam,
-        awayTeam,
-        status: "Jadwal",
-        isBye: false,
-        winner: null,
-      });
-    }
-  }
-  return matches;
+export function resolveKnockoutLoser(match: MatchResultInput): string | null {
+  if (match.isBye || match.awayTeam === BYE_TEAM) return null;
+  const winner = resolveKnockoutWinner(match);
+  return winner === match.homeTeam ? match.awayTeam : match.homeTeam;
 }
 
+/**
+ * Generates Knockout Round 1 with ALL BYEs resolved upfront to a clean power-of-2 bracket.
+ * Example: 50 qualifiers -> bracket 64 -> 14 BYEs + 18 played matches -> 32 exact winners.
+ */
 export function generateCupRoundOne(teams: readonly string[]): CupMatchDraft[] {
   const validTeams = validateTeamList(teams, MIN_TOURNAMENT_TEAMS);
-  return pairKnockoutRound(validTeams, 1);
+  const bracketSize = nextPowerOfTwo(validTeams.length);
+  const byeCount = bracketSize - validTeams.length;
+  const roundName = getKnockoutRoundName(bracketSize);
+  const stage = bracketSize === 2 ? "final" : "knockout";
+  const matches: CupMatchDraft[] = [];
+
+  for (let i = 0; i < byeCount; i += 1) {
+    const team = validTeams[i]!;
+    matches.push({
+      roundName,
+      stage,
+      matchday: 1,
+      homeTeam: team,
+      awayTeam: BYE_TEAM,
+      status: "Selesai",
+      isBye: true,
+      winner: team,
+    });
+  }
+
+  for (let i = byeCount; i < validTeams.length; i += 2) {
+    const homeTeam = validTeams[i]!;
+    const awayTeam = validTeams[i + 1]!;
+    matches.push({
+      roundName,
+      stage,
+      matchday: 1,
+      homeTeam,
+      awayTeam,
+      status: "Jadwal",
+      isBye: false,
+      winner: null,
+    });
+  }
+
+  return matches;
 }
 
 export function generateNextCupRound(
   previousRoundMatches: readonly MatchResultInput[],
-  nextRoundIndex = 2
+  nextRoundIndex = 2,
+  options: { readonly thirdPlaceMatch?: boolean } = {}
 ): CupMatchDraft[] {
   if (previousRoundMatches.length === 0) {
     throw new RangeError("Tidak ada laga babak sebelumnya untuk dilanjutkan.");
@@ -101,105 +116,112 @@ export function generateNextCupRound(
       "Turnamen sudah mencapai juara akhir; tidak ada babak berikutnya."
     );
   }
-  return pairKnockoutRound(winners, nextRoundIndex);
-}
 
-export function generateRrkoGroupFixtures(teams: readonly string[]): {
-  readonly groupA: string[];
-  readonly groupB: string[];
-  readonly matches: MatchDraft[];
-} {
-  const validTeams = validateTeamList(teams, 4);
-  const splitIndex = Math.ceil(validTeams.length / 2);
-  const groupA = validTeams.slice(0, splitIndex);
-  const groupB = validTeams.slice(splitIndex);
-
-  return {
-    groupA,
-    groupB,
-    matches: [
-      ...generateRoundRobinFixtures(groupA, "Grup A"),
-      ...generateRoundRobinFixtures(groupB, "Grup B"),
-    ],
-  };
-}
-
-export function seedRrkoSemifinals(
-  groupATeams: readonly string[],
-  groupBTeams: readonly string[],
-  groupMatches: readonly MatchResultInput[]
-): CupMatchDraft[] {
-  const groupAMatches = groupMatches.filter((m) => m.roundName === "Grup A");
-  const groupBMatches = groupMatches.filter((m) => m.roundName === "Grup B");
-  const expectedA = (groupATeams.length * (groupATeams.length - 1)) / 2;
-  const expectedB = (groupBTeams.length * (groupBTeams.length - 1)) / 2;
-
-  if (groupAMatches.length < expectedA || groupBMatches.length < expectedB) {
-    throw new RangeError(
-      "Seluruh laga Grup A dan Grup B harus lengkap sebelum membuat Semifinal."
-    );
-  }
-  if (
-    groupAMatches.some((m) => m.status !== "Selesai") ||
-    groupBMatches.some((m) => m.status !== "Selesai")
-  ) {
-    throw new RangeError(
-      "Selesaikan seluruh laga Grup A dan Grup B sebelum membuat Semifinal."
-    );
-  }
-
-  const standingsA = calculateStandings(groupATeams, groupAMatches);
-  const standingsB = calculateStandings(groupBTeams, groupBMatches);
-  const a1 = standingsA[0]?.team;
-  const a2 = standingsA[1]?.team;
-  const b1 = standingsB[0]?.team;
-  const b2 = standingsB[1]?.team;
-
-  if (!a1 || !a2 || !b1 || !b2) {
-    throw new RangeError(
-      "Masing-masing grup minimal harus memiliki 2 tim untuk Semifinal."
-    );
-  }
-
-  return [
-    {
-      roundName: "Semifinal",
-      homeTeam: a1,
-      awayTeam: b2,
+  // Semifinal (2 matches) -> Final (+ optional 3rd place match)
+  if (previousRoundMatches.length === 2 && winners.length === 2) {
+    const out: CupMatchDraft[] = [];
+    if (options.thirdPlaceMatch) {
+      const loser1 = resolveKnockoutLoser(previousRoundMatches[0]!);
+      const loser2 = resolveKnockoutLoser(previousRoundMatches[1]!);
+      if (loser1 && loser2) {
+        out.push({
+          roundName: "Perebutan Juara 3",
+          stage: "third_place",
+          matchday: nextRoundIndex,
+          homeTeam: loser1,
+          awayTeam: loser2,
+          status: "Jadwal",
+          isBye: false,
+          winner: null,
+        });
+      }
+    }
+    out.push({
+      roundName: "Final",
+      stage: "final",
+      matchday: nextRoundIndex,
+      homeTeam: winners[0]!,
+      awayTeam: winners[1]!,
       status: "Jadwal",
       isBye: false,
       winner: null,
-    },
-    {
-      roundName: "Semifinal",
-      homeTeam: b1,
-      awayTeam: a2,
-      status: "Jadwal",
-      isBye: false,
-      winner: null,
-    },
-  ];
+    });
+    return out;
+  }
+
+  const bracketSize = nextPowerOfTwo(winners.length);
+  const roundName = getKnockoutRoundName(bracketSize);
+  const stage = bracketSize === 2 ? "final" : "knockout";
+  const matches: CupMatchDraft[] = [];
+
+  for (let i = 0; i < winners.length; i += 2) {
+    const homeTeam = winners[i]!;
+    const awayTeam = winners[i + 1];
+    if (!awayTeam) {
+      matches.push({
+        roundName,
+        stage,
+        matchday: nextRoundIndex,
+        homeTeam,
+        awayTeam: BYE_TEAM,
+        status: "Selesai",
+        isBye: true,
+        winner: homeTeam,
+      });
+    } else {
+      matches.push({
+        roundName,
+        stage,
+        matchday: nextRoundIndex,
+        homeTeam,
+        awayTeam,
+        status: "Jadwal",
+        isBye: false,
+        winner: null,
+      });
+    }
+  }
+  return matches;
 }
 
-export function seedRrkoFinal(
-  semifinalMatches: readonly MatchResultInput[]
-): CupMatchDraft {
-  if (semifinalMatches.length !== 2) {
-    throw new RangeError(
-      "RR-KO membutuhkan tepat 2 laga Semifinal untuk menentukan Final."
-    );
-  }
-  const [sf1, sf2] = semifinalMatches;
-  if (!sf1 || !sf2) {
-    throw new RangeError("Laga Semifinal tidak lengkap.");
+export function computeTournamentPodium(
+  format: TournamentFormat,
+  teams: readonly string[],
+  matches: readonly MatchResultInput[]
+): PodiumSummary | null {
+  if (matches.length === 0) return null;
+
+  if (format === "liga") {
+    if (matches.some((m) => m.status !== "Selesai")) return null;
+    if (teams.length < 2) return null;
+    const standings = calculateStandings(teams, matches);
+    const champion = standings[0]?.team;
+    const runnerUp = standings[1]?.team;
+    if (!champion || !runnerUp) return null;
+    return {
+      champion,
+      runnerUp,
+      thirdPlace: standings[2]?.team ?? null,
+    };
   }
 
-  return {
-    roundName: "Final",
-    homeTeam: resolveKnockoutWinner(sf1),
-    awayTeam: resolveKnockoutWinner(sf2),
-    status: "Jadwal",
-    isBye: false,
-    winner: null,
-  };
+  const finalMatch = matches.find(
+    (m) => m.stage === "final" || m.roundName === "Final"
+  );
+  if (!finalMatch || finalMatch.status !== "Selesai") return null;
+
+  const thirdMatch = matches.find(
+    (m) => m.stage === "third_place" || m.roundName === "Perebutan Juara 3"
+  );
+  if (thirdMatch && thirdMatch.status !== "Selesai") return null;
+
+  try {
+    const champion = resolveKnockoutWinner(finalMatch);
+    const runnerUp = resolveKnockoutLoser(finalMatch) ?? "";
+    const thirdPlace = thirdMatch ? resolveKnockoutWinner(thirdMatch) : null;
+    if (!runnerUp) return null;
+    return { champion, runnerUp, thirdPlace };
+  } catch {
+    return null;
+  }
 }

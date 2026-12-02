@@ -4,17 +4,26 @@ import {
   validateTeamList,
   type MatchDraft,
   type MatchResultInput,
+  type MatchStage,
   type PlayerStatEntry,
   type StandingRow,
   type TournamentLeaderboards,
   type VoteEntry,
 } from "./tournament-types";
 
+export interface RoundRobinOptions {
+  readonly doubleLeg?: boolean;
+  readonly stage?: MatchStage;
+}
+
 export function generateRoundRobinFixtures(
   teams: readonly string[],
-  roundName = "Liga"
+  roundName = "Liga",
+  options: RoundRobinOptions = {}
 ): MatchDraft[] {
   const validTeams = validateTeamList(teams, MIN_TOURNAMENT_TEAMS);
+  const stage: MatchStage =
+    options.stage ?? (roundName === "Liga" ? "league" : "group");
   const rotation: Array<string | null> = [...validTeams];
   if (rotation.length % 2 === 1) {
     rotation.push(null);
@@ -22,15 +31,17 @@ export function generateRoundRobinFixtures(
 
   const totalRounds = rotation.length - 1;
   const half = rotation.length / 2;
-  const matches: MatchDraft[] = [];
+  const firstLeg: MatchDraft[] = [];
 
   for (let round = 0; round < totalRounds; round++) {
     for (let i = 0; i < half; i++) {
       const home = rotation[i];
       const away = rotation[rotation.length - 1 - i];
       if (home && away) {
-        matches.push({
+        firstLeg.push({
           roundName,
+          stage,
+          matchday: round + 1,
           homeTeam: round % 2 === 0 ? home : away,
           awayTeam: round % 2 === 0 ? away : home,
           status: "Jadwal",
@@ -43,16 +54,39 @@ export function generateRoundRobinFixtures(
     }
   }
 
-  return matches;
+  if (!options.doubleLeg) {
+    return firstLeg;
+  }
+
+  const secondLeg: MatchDraft[] = firstLeg.map((m) => ({
+    roundName,
+    stage,
+    matchday: (m.matchday ?? 1) + totalRounds,
+    homeTeam: m.awayTeam,
+    awayTeam: m.homeTeam,
+    status: "Jadwal",
+  }));
+
+  return [...firstLeg, ...secondLeg];
 }
 
-export function calculateStandings(
+interface RawStanding {
+  team: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  points: number;
+}
+
+function accumulateRawTable(
   teams: readonly string[],
   matches: readonly MatchResultInput[]
-): StandingRow[] {
-  const validTeams = validateTeamList(teams, MIN_TOURNAMENT_TEAMS);
-  const table = new Map(
-    validTeams.map((team) => [
+): Map<string, RawStanding> {
+  const table = new Map<string, RawStanding>(
+    teams.map((team) => [
       team,
       {
         team,
@@ -99,21 +133,68 @@ export function calculateStandings(
     }
   }
 
-  return Array.from(table.values())
-    .map((row) => ({
-      ...row,
-      goalDiff: row.goalsFor - row.goalsAgainst,
-      avgGoals:
-        row.played === 0
-          ? 0
-          : Math.round((row.goalsFor / row.played) * 10) / 10,
-    }))
-    .sort((a, b) => {
-      if (b.points !== a.points) return b.points - a.points;
-      if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff;
-      if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+  return table;
+}
+
+function toStandingRow(row: RawStanding): StandingRow {
+  return {
+    ...row,
+    goalDiff: row.goalsFor - row.goalsAgainst,
+    avgGoals:
+      row.played === 0 ? 0 : Math.round((row.goalsFor / row.played) * 10) / 10,
+  };
+}
+
+export function calculateStandings(
+  teams: readonly string[],
+  matches: readonly MatchResultInput[]
+): StandingRow[] {
+  const validTeams = validateTeamList(teams, MIN_TOURNAMENT_TEAMS);
+  const table = accumulateRawTable(validTeams, matches);
+  const rows = Array.from(table.values()).map(toStandingRow);
+
+  // Group teams tied on (points, goalDiff, goalsFor) to apply Head-to-Head tie-breaker.
+  const primaryCompare = (a: StandingRow, b: StandingRow) =>
+    b.points - a.points || b.goalDiff - a.goalDiff || b.goalsFor - a.goalsFor;
+
+  rows.sort(primaryCompare);
+
+  const resolved: StandingRow[] = [];
+  let idx = 0;
+  while (idx < rows.length) {
+    const start = idx;
+    const anchor = rows[start]!;
+    while (idx < rows.length && primaryCompare(anchor, rows[idx]!) === 0) {
+      idx += 1;
+    }
+    const bucket = rows.slice(start, idx);
+    if (bucket.length === 1) {
+      resolved.push(bucket[0]!);
+      continue;
+    }
+    const tiedNames = bucket.map((r) => r.team);
+    const tiedSet = new Set(tiedNames);
+    const h2hMatches = matches.filter(
+      (m) =>
+        m.status === "Selesai" &&
+        tiedSet.has(m.homeTeam) &&
+        tiedSet.has(m.awayTeam)
+    );
+    const h2hTable = accumulateRawTable(tiedNames, h2hMatches);
+    bucket.sort((a, b) => {
+      const ha = h2hTable.get(a.team)!;
+      const hb = h2hTable.get(b.team)!;
+      const h2hDiff =
+        hb.points - ha.points ||
+        hb.goalsFor - hb.goalsAgainst - (ha.goalsFor - ha.goalsAgainst) ||
+        hb.goalsFor - ha.goalsFor;
+      if (h2hDiff !== 0) return h2hDiff;
       return a.team.localeCompare(b.team);
     });
+    resolved.push(...bucket);
+  }
+
+  return resolved;
 }
 
 export function computeLeaderboards(

@@ -15,7 +15,10 @@ import { hashSecret } from "@/lib/auth/crypto";
 import {
   calculateStandings,
   computeLeaderboards,
+  computeTournamentPodium,
   type MatchResultInput,
+  type MatchStage,
+  type PodiumSummary,
   type StandingRow,
   type TournamentFormat,
   type TournamentLeaderboards,
@@ -40,7 +43,20 @@ export interface TournamentSummaryDto {
   readonly maxTeams: number;
   readonly teamCount: number;
   readonly description: string | null;
+  readonly organizerName: string | null;
+  readonly bannerUrl: string | null;
+  readonly prizePool: string | null;
+  readonly entryFee: string | null;
+  readonly contactWhatsapp: string | null;
+  readonly groupSize: number;
+  readonly doubleLeg: boolean;
+  readonly thirdPlaceMatch: boolean;
   readonly createdAt: number;
+}
+
+export interface GroupStandingBlock {
+  readonly groupName: string;
+  readonly rows: readonly StandingRow[];
 }
 
 export interface TournamentDetailDto extends TournamentSummaryDto {
@@ -50,6 +66,7 @@ export interface TournamentDetailDto extends TournamentSummaryDto {
     readonly managerName: string | null;
     readonly logoUrl: string | null;
     readonly groupName: string | null;
+    readonly verified: boolean;
     readonly players: ReadonlyArray<{
       readonly id: string;
       readonly nick: string;
@@ -60,6 +77,8 @@ export interface TournamentDetailDto extends TournamentSummaryDto {
     readonly id: string;
     readonly roundOrder: number;
     readonly roundName: string;
+    readonly stage: MatchStage;
+    readonly matchday: number;
     readonly homeTeam: string;
     readonly awayTeam: string;
     readonly homeGoals: number;
@@ -69,8 +88,10 @@ export interface TournamentDetailDto extends TournamentSummaryDto {
     readonly status: "Jadwal" | "Selesai";
   }>;
   readonly standings: readonly StandingRow[];
+  readonly groupStandings: readonly GroupStandingBlock[];
   readonly groupAStandings: readonly StandingRow[];
   readonly groupBStandings: readonly StandingRow[];
+  readonly podium: PodiumSummary | null;
   readonly leaderboards: TournamentLeaderboards;
 }
 
@@ -97,6 +118,14 @@ export async function listTournaments(
     maxTeams: t.maxTeams,
     teamCount: counts.get(t.id) ?? 0,
     description: t.description,
+    organizerName: t.organizerName,
+    bannerUrl: t.bannerUrl,
+    prizePool: t.prizePool,
+    entryFee: t.entryFee,
+    contactWhatsapp: t.contactWhatsapp,
+    groupSize: t.groupSize,
+    doubleLeg: t.doubleLeg,
+    thirdPlaceMatch: t.thirdPlaceMatch,
     createdAt: t.createdAt.getTime(),
   }));
 }
@@ -119,6 +148,13 @@ export async function createTournament(
 
   const id = randomUUID();
   const now = new Date();
+  const formatLabel =
+    input.format === "cup"
+      ? "CUP Sistem Grup"
+      : input.format === "rrko"
+        ? "RR-KO"
+        : "Liga";
+
   await db.transaction(async (tx) => {
     await tx.insert(tournaments).values({
       id,
@@ -126,7 +162,16 @@ export async function createTournament(
       format: input.format,
       status: "Pendaftaran",
       maxTeams: input.maxTeams,
-      description: input.description,
+      description: input.description ?? null,
+      organizerName: input.organizerName ?? null,
+      bannerUrl: input.bannerUrl ?? null,
+      bannerPublicId: input.bannerPublicId ?? null,
+      prizePool: input.prizePool ?? null,
+      entryFee: input.entryFee ?? null,
+      contactWhatsapp: input.contactWhatsapp ?? null,
+      groupSize: input.groupSize ?? 4,
+      doubleLeg: input.doubleLeg ?? false,
+      thirdPlaceMatch: input.thirdPlaceMatch ?? true,
       committeeCodeHash: hashSecret(input.committeeCode),
       createdAt: now,
       updatedAt: now,
@@ -135,12 +180,20 @@ export async function createTournament(
     await tx.insert(mediaPosts).values({
       id: randomUUID(),
       slug: slugify(`turnamen-${input.name}`),
-      title: `TURNAMEN BARU: ${input.name} (${input.format.toUpperCase()})`,
+      title: `TURNAMEN BARU: ${input.name} (${formatLabel})`,
       category: "TURNAMEN",
       characterKey: null,
-      description: `Pendaftaran turnamen ${input.name} resmi dibuka untuk maksimal ${input.maxTeams} tim dengan format ${input.format.toUpperCase()}.`,
+      description: `Pendaftaran turnamen ${input.name}${input.organizerName ? ` oleh ${input.organizerName}` : ""} resmi dibuka untuk maksimal ${input.maxTeams} tim (${formatLabel}).`,
       isAuto: true,
-      assetsJson: "[]",
+      assetsJson: input.bannerUrl
+        ? JSON.stringify([
+            {
+              url: input.bannerUrl,
+              publicId: input.bannerPublicId ?? null,
+              type: "image",
+            },
+          ])
+        : "[]",
       views: 0,
       createdAt: now,
     });
@@ -159,7 +212,15 @@ export async function createTournament(
     status: "Pendaftaran",
     maxTeams: input.maxTeams,
     teamCount: 0,
-    description: input.description,
+    description: input.description ?? null,
+    organizerName: input.organizerName ?? null,
+    bannerUrl: input.bannerUrl ?? null,
+    prizePool: input.prizePool ?? null,
+    entryFee: input.entryFee ?? null,
+    contactWhatsapp: input.contactWhatsapp ?? null,
+    groupSize: input.groupSize ?? 4,
+    doubleLeg: input.doubleLeg ?? false,
+    thirdPlaceMatch: input.thirdPlaceMatch ?? true,
     createdAt: now.getTime(),
   };
 }
@@ -193,6 +254,7 @@ export async function getTournamentDetail(
       .where(eq(tournamentMatches.tournamentId, id))
       .orderBy(
         asc(tournamentMatches.roundOrder),
+        asc(tournamentMatches.matchday),
         asc(tournamentMatches.createdAt)
       ),
     db
@@ -217,6 +279,8 @@ export async function getTournamentDetail(
 
   const matchInputs: MatchResultInput[] = matches.map((m) => ({
     roundName: m.roundName,
+    stage: m.stage as MatchStage,
+    matchday: m.matchday,
     homeTeam: m.homeTeam,
     awayTeam: m.awayTeam,
     homeGoals: m.homeGoals,
@@ -227,12 +291,38 @@ export async function getTournamentDetail(
   }));
 
   const teamNames = teams.map((t) => t.name);
-  const groupATeams = teams
-    .filter((t) => t.groupName === "Grup A")
-    .map((t) => t.name);
-  const groupBTeams = teams
-    .filter((t) => t.groupName === "Grup B")
-    .map((t) => t.name);
+
+  // Build dynamic group standings for every assigned group (Grup A .. Grup Y)
+  const teamsByGroup = new Map<string, string[]>();
+  for (const t of teams) {
+    if (!t.groupName) continue;
+    const list = teamsByGroup.get(t.groupName) ?? [];
+    list.push(t.name);
+    teamsByGroup.set(t.groupName, list);
+  }
+  const sortedGroupNames = Array.from(teamsByGroup.keys()).sort((a, b) =>
+    a.localeCompare(b)
+  );
+  const groupStandings: GroupStandingBlock[] = sortedGroupNames
+    .map((groupName) => {
+      const members = teamsByGroup.get(groupName) ?? [];
+      return {
+        groupName,
+        rows:
+          members.length >= 2
+            ? calculateStandings(
+                members,
+                matchInputs.filter((m) => m.roundName === groupName)
+              )
+            : [],
+      };
+    })
+    .filter((g) => g.rows.length > 0);
+
+  const groupAStandings =
+    groupStandings.find((g) => g.groupName === "Grup A")?.rows ?? [];
+  const groupBStandings =
+    groupStandings.find((g) => g.groupName === "Grup B")?.rows ?? [];
 
   const voteMap = new Map<
     string,
@@ -250,14 +340,25 @@ export async function getTournamentDetail(
       });
   }
 
+  const format = trn.format as TournamentFormat;
+  const podium = computeTournamentPodium(format, teamNames, matchInputs);
+
   return {
     id: trn.id,
     name: trn.name,
-    format: trn.format as TournamentFormat,
+    format,
     status: trn.status,
     maxTeams: trn.maxTeams,
     teamCount: teams.length,
     description: trn.description,
+    organizerName: trn.organizerName,
+    bannerUrl: trn.bannerUrl,
+    prizePool: trn.prizePool,
+    entryFee: trn.entryFee,
+    contactWhatsapp: trn.contactWhatsapp,
+    groupSize: trn.groupSize,
+    doubleLeg: trn.doubleLeg,
+    thirdPlaceMatch: trn.thirdPlaceMatch,
     createdAt: trn.createdAt.getTime(),
     teams: teams.map((t) => ({
       id: t.id,
@@ -265,12 +366,15 @@ export async function getTournamentDetail(
       managerName: t.managerName,
       logoUrl: t.logoUrl,
       groupName: t.groupName,
+      verified: t.verified,
       players: playersByTeam.get(t.id) ?? [],
     })),
     matches: matches.map((m) => ({
       id: m.id,
       roundOrder: m.roundOrder,
       roundName: m.roundName,
+      stage: m.stage as MatchStage,
+      matchday: m.matchday,
       homeTeam: m.homeTeam,
       awayTeam: m.awayTeam,
       homeGoals: m.homeGoals,
@@ -280,21 +384,18 @@ export async function getTournamentDetail(
       status: m.status === "Selesai" ? "Selesai" : "Jadwal",
     })),
     standings:
-      teamNames.length >= 2 ? calculateStandings(teamNames, matchInputs) : [],
-    groupAStandings:
-      groupATeams.length >= 2
+      teamNames.length >= 2
         ? calculateStandings(
-            groupATeams,
-            matchInputs.filter((m) => m.roundName === "Grup A")
+            teamNames,
+            format === "liga"
+              ? matchInputs
+              : matchInputs.filter((m) => m.stage !== "knockout")
           )
         : [],
-    groupBStandings:
-      groupBTeams.length >= 2
-        ? calculateStandings(
-            groupBTeams,
-            matchInputs.filter((m) => m.roundName === "Grup B")
-          )
-        : [],
+    groupStandings,
+    groupAStandings,
+    groupBStandings,
+    podium,
     leaderboards: computeLeaderboards(
       stats.map((s) => ({
         playerNick: s.playerNick,

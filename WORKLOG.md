@@ -4,6 +4,23 @@
 
 ## Log Entries
 
+### 2026-12-02 23:47 — Upgrade 100-Team 3-Mode Tournament Platform (CUP Sistem Grup, EO Hosting, Roster, H2H & Podium)
+- **Summary:** Implemented all 8 client-approved (Option A) tournament upgrades across domain engine, additive Drizzle schema migration, batch-insert services, APIs, and modular UI components for hosting up to 100-team tournaments (Liga, CUP Sistem Grup, RR-KO) including external EO partner tournaments.
+- **Changes:**
+  - `src/lib/domain/{tournament-types,tournament-league,tournament-knockout,tournament-groups,tournament}.ts` & `tournament.test.ts` — Upgraded Liga with matchdays + optional `doubleLeg` (home–away) + Head-to-Head tie-breaker (`Points -> GD -> GF -> H2H -> Name`); built multi-group `CUP Sistem Grup` (`assignBalancedGroups`, `generateCupGroupFixtures`, `seedCupKnockoutFromGroups` cross-group seeding into clean power-of-2 $2^n$ bracket with all BYEs resolved in Round 1); added optional `Perebutan Juara 3` for both CUP & RR-KO; added `computeTournamentPodium()` auto-finish detection; tested up to 100-team Liga (4,950 matches) and 100-team CUP (25 groups → 50 qualifiers → 64-bracket KO → 3rd place & Final).
+  - `src/db/schema/tournaments.ts` & `src/db/migrations/0001_tiny_jasper_sitwell.sql` — Added 12 additive columns (`organizer_name`, `banner_url`, `banner_public_id`, `prize_pool`, `entry_fee`, `contact_whatsapp`, `group_size`, `double_leg`, `third_place_match`, `verified`, `stage`, `matchday`) with zero destructive changes; applied to Turso Cloud via `npm run db:migrate`.
+  - `src/lib/validators/tournament.ts`, `src/lib/integrations/cloudinary.ts`, `src/lib/services/{tournaments-core,tournaments-manage,tournaments-actions,tournaments-advance}.ts`, `src/app/api/tournaments/[id]/{route,register/route}.ts`, `src/lib/services/tournaments.test.ts` — Added 50-row chunked batch match inserts (`insertMatchesInChunks`) to prevent 100-team serverless timeouts, atomic team+roster registration, panitia random draw / manual group editing / team verify & remove actions, `cup_ko` & `cup_next` / `rrko_final` 3rd-place generation, auto-status `"Selesai"` on podium completion, and `"tournaments"` Cloudinary banner upload folder.
+  - `src/components/tournaments/{TournamentListClient,TournamentDetailClient,TournamentTeamsTab,TournamentMatchesTab,TournamentStandingsTab}.tsx` & `src/app/turnamen/{page,[id]/page}.tsx` — Built EO tournament creation form + poster/prize/entry-fee/WA EO cards, inline roster registration + add-player UI, panitia group draw/editor & verify controls, 100-team-ready match filters (Round/Group, Matchday, Status) + pagination (24/page), multi-group standings with group selector, knockout bracket cards, and Podium Juara 1/2/3 banner.
+- **Skills Used:** `transfermarkt-domain`, `test-driven-development`, `drizzle-orm-expert`, `turso-cloudinary-patterns`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (15 test files, 59/59 tests passed)
+  - `npm run build` — PASS (33 routes compiled)
+  - `npm run db:migrate` — PASS (applied `0001_tiny_jasper_sitwell.sql` to Turso Cloud)
+- **Open Risks / Next Steps:**
+  - Verify the upgraded `/turnamen` create form (CUP Sistem Grup + EO identity), team+roster registration, panitia random draw/group editing, and match filters on `https://transfermarktflashpeakweb.vercel.app`.
+
 ### 2026-12-02 23:16 — Resolve All External QA Findings (P0–P3 & Full Copywriting Hygiene Sweep)
 - **Summary:** Fixed every blocker and audit item reported by the independent QA review: resolved `ADMIN_PIN_HASH` failure caused by `@next/env` (`dotenv-expand`) expanding `$` inside `scrypt$salt$hash`, removed leaked committee codes and gated all tournament management controls behind server-verified Panitia mode, added inline validation and permanent `<label>`s to `/daftar`, standardized media timestamps to `Asia/Jakarta` WIB, stripped raw field keys from Zod errors, locked Best Player voting to registered tournament candidates, added a dedicated MVP leaderboard tab, preloaded 2D character portraits with transition fade, disabled CTAs on `Tidak Dijual` / `Penuh` states, added distinct club monogram emblems, moved Admin link out of the public header, and cleaned all developer jargon across public UI copy.
 - **Changes:**

@@ -11,9 +11,11 @@ import {
   tournaments,
 } from "@/db/schema";
 import {
-  generateCupRoundOne,
+  assignBalancedGroups,
+  generateCupGroupFixtures,
   generateRoundRobinFixtures,
   generateRrkoGroupFixtures,
+  type GroupAssignment,
 } from "@/lib/domain/tournament";
 import type {
   tournamentMatchScoreSchema,
@@ -25,13 +27,24 @@ import type {
 import { recordAuditLog } from "./analytics";
 import { ServiceError } from "./http";
 import { assertCanManageTournament } from "./tournaments-auth";
+import {
+  insertMatchesInChunks,
+  maybeFinalizeTournament,
+} from "./tournaments-manage";
 
 export { advanceTournamentStage } from "./tournaments-advance";
+export {
+  assignTournamentGroups,
+  removeTournamentTeam,
+  setTournamentTeamGroup,
+  setTournamentTeamVerified,
+} from "./tournaments-manage";
 
 export async function registerTournamentTeam(
   db: AppDb,
   tournamentId: string,
-  input: z.infer<typeof tournamentTeamRegisterSchema>
+  input: z.infer<typeof tournamentTeamRegisterSchema>,
+  options: { readonly isVerifiedByPanitia?: boolean } = {}
 ) {
   const trnRows = await db
     .select()
@@ -72,16 +85,35 @@ export async function registerTournamentTeam(
   }
 
   const id = randomUUID();
-  await db.insert(tournamentTeams).values({
-    id,
-    tournamentId,
-    name: input.name,
-    nameLower,
-    managerName: input.managerName,
-    contact: input.contact,
-    logoUrl: input.logoUrl,
-    createdAt: new Date(),
+  const now = new Date();
+  await db.transaction(async (tx) => {
+    await tx.insert(tournamentTeams).values({
+      id,
+      tournamentId,
+      name: input.name,
+      nameLower,
+      managerName: input.managerName ?? null,
+      contact: input.contact ?? null,
+      logoUrl: input.logoUrl ?? null,
+      verified: options.isVerifiedByPanitia ?? false,
+      createdAt: now,
+    });
+
+    if (input.roster && input.roster.length > 0) {
+      await tx.insert(tournamentPlayers).values(
+        input.roster.map((p) => ({
+          id: randomUUID(),
+          tournamentId,
+          teamId: id,
+          nick: p.nick.trim(),
+          position: p.position,
+          photoUrl: null,
+          createdAt: now,
+        }))
+      );
+    }
   });
+
   return { id, name: input.name };
 }
 
@@ -111,17 +143,54 @@ export async function registerTournamentPlayer(
     teamId: input.teamId,
     nick: input.nick,
     position: input.position,
-    photoUrl: input.photoUrl,
+    photoUrl: input.photoUrl ?? null,
     createdAt: new Date(),
   });
   return { id, nick: input.nick };
+}
+
+function buildExistingGroups(
+  teams: ReadonlyArray<{
+    readonly name: string;
+    readonly groupName: string | null;
+  }>,
+  requireExactTwo: boolean
+): GroupAssignment[] | null {
+  if (teams.some((t) => !t.groupName)) return null;
+  const map = new Map<string, string[]>();
+  for (const t of teams) {
+    const g = t.groupName!;
+    const arr = map.get(g) ?? [];
+    arr.push(t.name);
+    map.set(g, arr);
+  }
+  const groups = Array.from(map.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([groupName, list]) => ({ groupName, teams: list }));
+
+  if (requireExactTwo) {
+    const names = groups.map((g) => g.groupName);
+    if (
+      groups.length !== 2 ||
+      !names.includes("Grup A") ||
+      !names.includes("Grup B")
+    ) {
+      return null;
+    }
+  } else if (groups.length < 2) {
+    return null;
+  }
+
+  if (groups.some((g) => g.teams.length < 2)) return null;
+  return groups;
 }
 
 export async function generateTournamentSchedule(
   db: AppDb,
   tournamentId: string,
   isAdmin: boolean,
-  committeeCode?: string | null
+  committeeCode?: string | null,
+  options: { readonly shuffle?: boolean } = {}
 ) {
   const trn = await assertCanManageTournament(
     db,
@@ -139,17 +208,26 @@ export async function generateTournamentSchedule(
   const now = new Date();
 
   await db.transaction(async (tx) => {
+    const txDb = tx as unknown as AppDb;
     await tx
       .delete(tournamentMatches)
       .where(eq(tournamentMatches.tournamentId, tournamentId));
 
+    const matchRows: Array<typeof tournamentMatches.$inferInsert> = [];
+
     if (trn.format === "liga") {
-      for (const m of generateRoundRobinFixtures(teamNames, "Liga")) {
-        await tx.insert(tournamentMatches).values({
+      const fixtures = generateRoundRobinFixtures(teamNames, "Liga", {
+        doubleLeg: trn.doubleLeg,
+        stage: "league",
+      });
+      for (const m of fixtures) {
+        matchRows.push({
           id: randomUUID(),
           tournamentId,
           roundOrder: 1,
           roundName: m.roundName,
+          stage: m.stage ?? "league",
+          matchday: m.matchday ?? 1,
           homeTeam: m.homeTeam,
           awayTeam: m.awayTeam,
           status: m.status,
@@ -158,36 +236,91 @@ export async function generateTournamentSchedule(
         });
       }
     } else if (trn.format === "cup") {
-      for (const m of generateCupRoundOne(teamNames)) {
-        await tx.insert(tournamentMatches).values({
+      const manual = !options.shuffle
+        ? buildExistingGroups(teams, false)
+        : null;
+      const groups =
+        manual ??
+        assignBalancedGroups(teamNames, trn.groupSize, {
+          shuffle: options.shuffle ?? false,
+        });
+
+      const groupByTeam = new Map<string, string>();
+      for (const g of groups) {
+        for (const name of g.teams) groupByTeam.set(name, g.groupName);
+      }
+      for (const team of teams) {
+        await tx
+          .update(tournamentTeams)
+          .set({ groupName: groupByTeam.get(team.name) ?? null })
+          .where(eq(tournamentTeams.id, team.id));
+      }
+
+      const fixtures = generateCupGroupFixtures(groups, {
+        doubleLeg: trn.doubleLeg,
+      });
+      for (const m of fixtures) {
+        matchRows.push({
           id: randomUUID(),
           tournamentId,
           roundOrder: 1,
           roundName: m.roundName,
+          stage: "group",
+          matchday: m.matchday ?? 1,
           homeTeam: m.homeTeam,
           awayTeam: m.awayTeam,
-          homeGoals: m.isBye ? 1 : 0,
-          awayGoals: 0,
-          isBye: m.isBye,
           status: m.status,
+          isBye: false,
           createdAt: now,
         });
       }
     } else {
-      const rrko = generateRrkoGroupFixtures(teamNames);
+      const manual = !options.shuffle ? buildExistingGroups(teams, true) : null;
+      let groupA: string[];
+      let groupB: string[];
+      let fixtures;
+      if (manual) {
+        groupA = [
+          ...(manual.find((g) => g.groupName === "Grup A")?.teams ?? []),
+        ];
+        groupB = [
+          ...(manual.find((g) => g.groupName === "Grup B")?.teams ?? []),
+        ];
+        fixtures = [
+          ...generateRoundRobinFixtures(groupA, "Grup A", {
+            doubleLeg: trn.doubleLeg,
+            stage: "group",
+          }),
+          ...generateRoundRobinFixtures(groupB, "Grup B", {
+            doubleLeg: trn.doubleLeg,
+            stage: "group",
+          }),
+        ];
+      } else {
+        const rrko = generateRrkoGroupFixtures(teamNames, {
+          doubleLeg: trn.doubleLeg,
+          shuffle: options.shuffle ?? false,
+        });
+        groupA = rrko.groupA;
+        groupB = rrko.groupB;
+        fixtures = rrko.matches;
+      }
+
       for (const team of teams) {
-        const grp = rrko.groupA.includes(team.name) ? "Grup A" : "Grup B";
+        const grp = groupA.includes(team.name) ? "Grup A" : "Grup B";
         await tx
           .update(tournamentTeams)
           .set({ groupName: grp })
           .where(eq(tournamentTeams.id, team.id));
       }
-      for (const m of rrko.matches) {
-        await tx.insert(tournamentMatches).values({
+      for (const m of fixtures) {
+        matchRows.push({
           id: randomUUID(),
           tournamentId,
           roundOrder: 1,
           roundName: m.roundName,
+          stage: "group",
+          matchday: m.matchday ?? 1,
           homeTeam: m.homeTeam,
           awayTeam: m.awayTeam,
           isBye: false,
@@ -197,15 +330,17 @@ export async function generateTournamentSchedule(
       }
     }
 
+    await insertMatchesInChunks(txDb, matchRows);
+
     await tx
       .update(tournaments)
       .set({ status: "Berlangsung", updatedAt: now })
       .where(eq(tournaments.id, tournamentId));
 
-    await recordAuditLog(tx as unknown as AppDb, {
+    await recordAuditLog(txDb, {
       category: "Tournament",
       actor: isAdmin ? "Admin" : "Panitia",
-      summary: `Menyusun jadwal awal turnamen ${trn.name} (${trn.format.toUpperCase()}).`,
+      summary: `Menyusun jadwal awal turnamen ${trn.name} (${matchRows.length} laga).`,
     });
   });
 }
@@ -245,6 +380,8 @@ export async function recordMatchScore(
       status: "Selesai",
     })
     .where(eq(tournamentMatches.id, input.matchId));
+
+  await maybeFinalizeTournament(db, tournamentId);
 }
 
 export async function recordPlayerStat(

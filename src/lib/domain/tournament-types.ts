@@ -10,9 +10,13 @@ export const TOURNAMENT_STATUSES = [
 export type TournamentStatus = (typeof TOURNAMENT_STATUSES)[number];
 
 export type MatchStatus = "Jadwal" | "Selesai";
+export type MatchStage =
+  "league" | "group" | "knockout" | "third_place" | "final";
 
 export const MIN_TOURNAMENT_TEAMS = 2;
 export const MAX_TOURNAMENT_TEAMS = 100;
+export const MIN_GROUP_SIZE = 3;
+export const MAX_GROUP_SIZE = 8;
 export const BYE_TEAM = "BYE";
 
 export interface MatchDraft {
@@ -20,6 +24,8 @@ export interface MatchDraft {
   readonly homeTeam: string;
   readonly awayTeam: string;
   readonly status: MatchStatus;
+  readonly stage?: MatchStage;
+  readonly matchday?: number;
 }
 
 export interface CupMatchDraft extends MatchDraft {
@@ -27,8 +33,15 @@ export interface CupMatchDraft extends MatchDraft {
   readonly winner: string | null;
 }
 
+export interface GroupAssignment {
+  readonly groupName: string;
+  readonly teams: readonly string[];
+}
+
 export interface MatchResultInput {
   readonly roundName?: string;
+  readonly stage?: MatchStage;
+  readonly matchday?: number;
   readonly homeTeam: string;
   readonly awayTeam: string;
   readonly homeGoals: number;
@@ -49,6 +62,12 @@ export interface StandingRow {
   readonly goalDiff: number;
   readonly points: number;
   readonly avgGoals: number;
+}
+
+export interface PodiumSummary {
+  readonly champion: string;
+  readonly runnerUp: string;
+  readonly thirdPlace: string | null;
 }
 
 export interface PlayerStatEntry {
