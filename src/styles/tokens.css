@@ -1,16 +1,35 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
 :root {
-  --color-bg: #f8faf8;
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --color-bg: #f6f9f7;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f0f7f2;
-  --color-ink: #0f1f17;
-  --color-ink-muted: #4b6355;
-  --color-border: #d7e5dc;
-  --color-accent: #147a42;
-  --color-accent-strong: #0e5f33;
-  --color-accent-soft: #e6f5ec;
-  --color-danger: #c62828;
+  --color-surface-subtle: #edf5f0;
+  --color-surface-strong: #0c3b24;
+
+  --color-ink: #0e1f16;
+  --color-ink-muted: #476052;
+  --color-ink-inverse: #f7fbf8;
+
+  --color-border: #d4e3da;
+  --color-border-strong: #b4cebf;
+
+  --color-accent: #0f7a43;
+  --color-accent-strong: #0a5e32;
+  --color-accent-soft: #e3f4ea;
+  --color-gold: #b47816;
+  --color-gold-soft: #fef6e4;
+
   --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #c62828;
+  --color-danger-soft: #fde8e8;
+
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
+  --shadow-card:
+    0 1px 2px rgba(14, 31, 22, 0.05), 0 6px 20px rgba(14, 31, 22, 0.03);
 }

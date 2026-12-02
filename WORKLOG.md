@@ -1,26 +1,25 @@
 # WORKLOG — Transfermarkt Flash Peak
 
-> **Policy:** Reverse chronological order (newest entry immediately below `## Log Entries
-
-### 2026-12-02 17:24 — Complete Slice 2: Modular Turso/Drizzle Schema, Auth Crypto/Sessions & Zod Validators
-- **Summary:** Implemented the normalized 14-table SQLite/Turso Drizzle schema, initial SQL migration, isolated in-memory DB test harness, server-side `scrypt` + `timingSafeEqual` + signed HTTP-only cookie auth, strict Zod v4 boundary validators, and dev seed/PIN-hash CLI scripts on branch `feat/db-schema-and-auth`.
-- **Changes:**
-  - `src/db/schema/` (`clubs.ts`, `players.ts`, `transfers.ts`, `media.ts`, `sparring.ts`, `tournaments.ts`, `system.ts`, `index.ts`) — Split domain schemas with FKs, unique indexes (`uid`, `nick_lower`, `trn_votes_one_per_voter_idx`), `audit_logs`, and `page_views`.
-  - `src/db/migrations/0000_rich_loners.sql`, `src/db/client.ts`, `src/db/migrate.ts`, `src/db/test-utils.ts`, `src/db/schema.test.ts`.
-  - `src/lib/auth/` (`crypto.ts`, `session.ts`, `cookies.ts`, `auth.test.ts`) — Salted `scrypt` secret hashing, constant-time HMAC-SHA256 signed session tokens, fail-closed verification, and HTTP-only cookie helpers.
-  - `src/lib/validators/` (`common.ts`, `player.ts`, `club.ts`, `transfer-media.ts`, `sparring-schedule.ts`, `tournament.ts`, `index.ts`, `validators.test.ts`) — Strict Zod v4 validation for all API payloads, rejecting out-of-range ratings, <25 WC stars, malformed phone numbers, and non-http(s) URLs.
-  - `scripts/hash-pin.ts` (`npm run auth:hash`) & `scripts/seed.ts` (`npm run db:seed`).
-- **Skills Used:** `turso-cloudinary-patterns`, `drizzle-orm-expert`, `sharp-edges`, `test-driven-development`, `verification-before-completion`
-- **Verification:**
-  - `npm run db:generate` — PASS (14 tables, `0000_rich_loners.sql`)
-  - `npm run typecheck` — PASS (exit 0)
-  - `npm run lint` — PASS (exit 0)
-  - `npm test` — PASS (7 test files, 40/40 tests passed)
-  - `npm run build` — PASS (exit 0)
-- **Open Risks / Next Steps:**
-  - Proceed to Slice 3 (`feat/design-system-shell`): White–Green editorial design system, brand asset extraction from prototype, responsive App Shell + persistent Mode Hemat (2D/3D) toggle, Beranda, `/aturan`, and `/kontak`.`). English only. Record only verified work, exact commands run, and honest open risks.
+> **Policy:** Reverse chronological order (newest entry immediately below `## Log Entries`). English only. Record only verified work, exact commands run, and honest open risks.
 
 ## Log Entries
+
+### 2026-12-02 17:29 — Complete Slice 3: White–Green Editorial Design System, App Shell, /aturan & /kontak
+- **Summary:** Built the confirmed White–Green editorial community design system, persistent Mode Hemat (2D/3D) toggle, responsive navigation shell, brand asset extraction (`logo.jpg`, `admin-avatar.jpg`, `qris.jpg`), `page_views` + `audit_logs` analytics service, Beranda hub, `/aturan` with live Aturan A–E calculator, and `/kontak` on branch `feat/design-system-shell`.
+- **Changes:**
+  - `public/assets/brand/` (`logo.jpg`, `admin-avatar.jpg`, `qris.jpg`) — Static brand and QRIS (`NMID: ID1025468163841`) assets extracted cleanly as files (no base64 in Turso).
+  - `src/styles/tokens.css` & `src/styles/globals.css` — Locked White–Green editorial palette (`#F6F9F7` / `#0F7A43` / `#0E1F16`), upright Space Grotesk + Plus Jakarta Sans + JetBrains Mono typography, `overflow-x: clip`.
+  - `src/components/ui/primitives.tsx`, `src/components/layout/ModeContext.tsx`, `AppHeader.tsx`, `AppFooter.tsx`.
+  - `src/components/rules/ValuationCalculator.tsx`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/aturan/page.tsx`, `src/app/kontak/page.tsx`.
+  - `src/db/ensure.ts`, `src/lib/services/analytics.ts`, `src/lib/services/analytics.test.ts`.
+- **Skills Used:** `impeccable`, `hallmark`, `design-taste-frontend`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (8 test files, 42/42 tests passed)
+  - `npm run build` — PASS (exit 0; `/`, `/aturan`, `/kontak` all build cleanly with 104–108 kB First Load JS)
+- **Open Risks / Next Steps:**
+  - Proceed to Slice 4 (`feat/players-and-clubs`): Player/Club services, REST APIs, server-side contact masking, Cloudinary signed upload, `/ranking`, `/pemain`, `/pemain/[id]`, `/daftar`, `/club`, and `/admin`.
 
 ### 2026-12-02 17:24 — Complete Slice 2: Modular Turso/Drizzle Schema, Auth Crypto/Sessions & Zod Validators
 - **Summary:** Implemented the normalized 14-table SQLite/Turso Drizzle schema, initial SQL migration, isolated in-memory DB test harness, server-side `scrypt` + `timingSafeEqual` + signed HTTP-only cookie auth, strict Zod v4 boundary validators, and dev seed/PIN-hash CLI scripts on branch `feat/db-schema-and-auth`.
