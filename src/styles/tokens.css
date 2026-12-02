@@ -1,0 +1,16 @@
+:root {
+  --color-bg: #f8faf8;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f0f7f2;
+  --color-ink: #0f1f17;
+  --color-ink-muted: #4b6355;
+  --color-border: #d7e5dc;
+  --color-accent: #147a42;
+  --color-accent-strong: #0e5f33;
+  --color-accent-soft: #e6f5ec;
+  --color-danger: #c62828;
+  --color-warning: #b45309;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+}

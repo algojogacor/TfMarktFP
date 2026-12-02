@@ -4,6 +4,25 @@
 
 ## Log Entries
 
+### 2026-12-02 17:17 — Complete Slice 1: Core Next.js Scaffold & Pure Domain Engine (TDD)
+- **Summary:** Scaffolded the Next.js 15 App Router + React 19 + TypeScript strict + Tailwind CSS v4 + Drizzle/Turso + Vitest + Husky pre-commit foundation on branch `feat/core-scaffold-domain` and built the entire pure domain layer (`pricing`, `characters`, `schedule`, `tournament`) using strict TDD.
+- **Changes:**
+  - Tooling & Scaffold: `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `vitest.config.ts`, `drizzle.config.ts`, `.prettierrc`, `.prettierignore`, `.lintstagedrc`, `.husky/pre-commit`, `.env.example`, and minimal `src/styles/tokens.css`, `src/styles/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`.
+  - `src/lib/domain/pricing.ts` & `pricing.test.ts` — Pure Aturan A–E pricing engine (`tierOf`, `marketValue`, `achievementBonus`, `transferValue`, `transferSplit`, `calculatePlayerValuation`, `formatRupiah`) passing 100% of official `LEOZEO GAMING` Club & Free Agent test vectors and integer-sum invariants.
+  - `src/lib/domain/characters.ts` & `characters.test.ts` — All 12 Flash Peak characters metadata/asset paths, 10 single/multi positions, transfer statuses, contact digit validation/masking (`081****60`), WhatsApp URL builder, and official community contact/QRIS constants.
+  - `src/lib/domain/schedule.ts` & `schedule.test.ts` — `Asia/Jakarta` (WIB) open/close schedule evaluator (`buka`, `tutup`, `jadwal`) with strict ISO date/time validation.
+  - `src/lib/domain/tournament-types.ts`, `tournament-league.ts`, `tournament-knockout.ts`, `tournament.ts` & `tournament.test.ts` — Modular 3-mode tournament engine (`liga`, `cup` with BYE & penalty tiebreak progression, `rrko` Group A/B → Semifinals → Final) and multi-match aggregated leaderboards.
+- **Skills Used:** `transfermarkt-domain`, `setup-pre-commit`, `test-driven-development`, `ponytail`, `ponytail-review`, `sharp-edges`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` (`tsc --noEmit`) — PASS (exit 0)
+  - `npm run lint` (`eslint .`) — PASS (exit 0)
+  - `npm test` (`vitest run`) — PASS (4 test files, 33/33 tests passed)
+  - `npm run build` (`next build`) — PASS (exit 0, Next.js 15.5.29, First Load JS 103 kB)
+  - Self-review (`ponytail-review` + `sharp-edges`): split monolithic tournament engine into 3 cohesive modules (< 210 lines each), upgraded `zod` to `^4.6.7` to remove `GHSA-mrhx-c7xc-m3w5`, added multi-match stat aggregation in `computeLeaderboards`, and enforced complete group match count checks in `seedRrkoSemifinals`.
+- **Open Risks / Next Steps:**
+  - `npm audit` reports transitive vulnerabilities in dev/Next.js sub-dependencies (`postcss` via `next`); monitor Next.js patch releases during Slice 9 hardening.
+  - Ready for Slice 2 (`feat/db-schema-and-auth`): Drizzle schema modules, SQL migrations, dev seed script, Zod validators, and server-side Admin/Committee auth.
+
 ### 2026-12-02 16:41 — Archive Official Verbatim Aturan A-E Rules from Leozeo
 - **Summary:** Archived Leozeo's official verbatim Aturan A–E announcement text into `docs/DOMAIN_RULES.md` along with explicit engineering reconciliation notes for minor manual arithmetic typos (Tier A 8.3 max `27,350` vs `27,150`, Rp 1 rounding exactness on `27,675`, and Free Agent total `3,400` vs `3,375`).
 - **Changes:**
