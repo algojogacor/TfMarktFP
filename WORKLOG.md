@@ -4,6 +4,21 @@
 
 ## Log Entries
 
+### 2026-12-02 17:49 — Complete Slice 7: Sparring Board & Admin WIB Open/Close Schedules
+- **Summary:** Built the public Sparring Board (`/sparring`) with direct WhatsApp coordination links, format/status filters, auto `SPARRING` news generation, WIB schedule guard, and Admin schedule editor + sparring moderation tab on branch `feat/sparring-and-schedules`.
+- **Changes:**
+  - Services: `src/lib/services/sparring.ts`, `src/lib/services/sparring.test.ts`.
+  - APIs: `/api/sparring`, `/api/sparring/[id]`, `/api/schedules`.
+  - UI & Pages: `src/app/sparring/page.tsx`, `src/components/sparring/SparringBoardClient.tsx`, `src/components/admin/AdminSchedulesTab.tsx` wired into `/admin`.
+- **Skills Used:** `transfermarkt-domain`, `sharp-edges`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (12 test files, 49/49 tests passed)
+  - `npm run build` — PASS (exit 0)
+- **Open Risks / Next Steps:**
+  - Proceed to Slice 8 (`feat/tournaments-3mode`): full 3-mode Tournament Engine API & UI (`liga`, `cup` + BYE, `rrko` Group→SF→Final), Master/Tournament Committee Code verification, leaderboards, and 1-voter-per-tournament Best Player voting.
+
 ### 2026-12-02 17:46 — Complete Slice 6: Atomic Transfers, Admin-Only Media Hub & Canvas PNG Transfer Poster Helper
 - **Summary:** Implemented server-authoritative atomic transfer execution (single DB transaction updating player club, inserting transfer ledger with exact Aturan A–E split, publishing auto `TRANSFER PLAYER` media post, and logging `audit_logs`, guarded by WIB Transfer schedule), Admin-only Media publishing + Cloudinary image/video uploads, `/media` & `/media/[slug]`, and HTML5 Canvas PNG Transfer Poster + TikTok caption/WhatsApp share helper on branch `feat/transfers-and-media-poster`.
 - **Changes:**
