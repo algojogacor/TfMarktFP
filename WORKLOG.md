@@ -4,6 +4,22 @@
 
 ## Log Entries
 
+### 2026-12-02 17:36 — Complete Slice 4: Players, Clubs, Server-Side Contact Masking, Cloudinary Upload & Admin Panel
+- **Summary:** Implemented the end-to-end Player & Club registry, Ranking leaderboard, always-open player registration with live Aturan A–E valuation preview, Cloudinary signed upload with client-side image compression (< 300 KB) and Admin-only media/video gating, server-side contact masking, and Admin management dashboard on branch `feat/players-and-clubs`.
+- **Changes:**
+  - Services & Integrations: `src/lib/services/http.ts`, `players.ts`, `clubs.ts`, `players-clubs.test.ts`, `src/lib/integrations/cloudinary.ts`, `src/lib/client/image-upload.ts`.
+  - API Routes: `/api/admin/auth`, `/api/admin/overview`, `/api/players`, `/api/players/[id]`, `/api/clubs`, `/api/clubs/[id]`, `/api/upload/sign`.
+  - UI & Pages: `/ranking`, `/pemain`, `/pemain/[id]`, `/daftar`, `/club`, `/admin` + modular components under `src/components/players/` and `src/components/admin/`.
+  - `src/db/test-utils.ts` — Switched test SQLite harness from `:memory:` to isolated temp files so multi-statement `db.transaction()` tests mirror real Turso/SQLite transaction semantics cleanly.
+- **Skills Used:** `transfermarkt-domain`, `turso-cloudinary-patterns`, `sharp-edges`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (9 test files, 44/44 tests passed)
+  - `npm run build` — PASS (exit 0)
+- **Open Risks / Next Steps:**
+  - Proceed to Slice 5 (`feat/3d-character-showcase`): copy 7 ready characters from `D:\Projects\web_prime` & extract 5 remaining characters (Orion, Hayato, Shirou, Moco, Tatsuya) read-only from `D:\Projects\FlashPeak`, then build lazy-loaded Three.js 360° Inspector + Mode Hemat (2D) fallback.
+
 ### 2026-12-02 17:29 — Complete Slice 3: White–Green Editorial Design System, App Shell, /aturan & /kontak
 - **Summary:** Built the confirmed White–Green editorial community design system, persistent Mode Hemat (2D/3D) toggle, responsive navigation shell, brand asset extraction (`logo.jpg`, `admin-avatar.jpg`, `qris.jpg`), `page_views` + `audit_logs` analytics service, Beranda hub, `/aturan` with live Aturan A–E calculator, and `/kontak` on branch `feat/design-system-shell`.
 - **Changes:**
