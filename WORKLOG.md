@@ -1,0 +1,22 @@
+# WORKLOG — Transfermarkt Flash Peak
+
+> **Policy:** Reverse chronological order (newest entry immediately below `## Log Entries`). English only. Record only verified work, exact commands run, and honest open risks.
+
+## Log Entries
+
+### 2026-12-02 16:32 — Initialize Masterpiece Engineering Workspace & Agent Harness
+- **Summary:** Prepared the full engineering foundation for Transfermarkt Flash Peak before writing application code so all subsequent sessions operate with strict modularity, automated non-visual verification, manual visual QA handoffs, Git rollback safety, and authoritative domain specs extracted from Leozeo's prototype (`index (1).html` v27Nov-G + Maxim) and voice note.
+- **Changes:**
+  - `.agents/skills/` — Curated 65 external skills (including `ponytail*`, `impeccable`, `hallmark`, `design-taste-frontend`, `threejs-*`, `drizzle-orm-expert`, `security-audit`, `sharp-edges`, `setup-ts-deep-modules`, `telegram-bot-builder`) and created 4 project-specific skills (`transfermarkt-domain`, `turso-cloudinary-patterns`, `threejs-mobile-guardrails`, `manual-qa-checklist`). Removed browser-automation QA skills (`webapp-testing`, `ui-visual-validator`) per policy.
+  - `AGENTS.md` — Concise Staff/Principal Engineer operating harness with progressive disclosure, negative constraints, skill routing table, and QA split policy.
+  - `docs/DOMAIN_RULES.md` — Single source of truth for Aturan A–E pricing formulas, 72/22/6 & 77/23 splits, 12 game characters, multi-positions, sparring board, 3-mode tournament rules, and open/close schedule logic.
+  - `docs/ARCHITECTURE.md` — Modular Next.js App Router + Turso/Drizzle + Cloudinary + Three.js + Telegram Bot architecture, file-size guardrails, and security boundaries.
+  - `docs/ASSETS_PIPELINE.md` — Read-only extraction reference for `D:\Projects\FlashPeak` and `D:\Projects\web_prime` covering all 12 Flash Peak characters and mobile performance budgets.
+  - `docs/GIT_WORKFLOW.md` — Branching, Conventional Commits, atomic slice workflow, and safe rollback playbook.
+  - `docs/QA_CHECKLIST_TEMPLATE.md` — Standard manual browser/visual QA checklist template handed to Arya after UI/3D work.
+  - `.gitignore` — Standard ignore rules for Next.js, Node, TypeScript, env secrets, and local SQLite artifacts.
+- **Skills Used:** `transfermarkt-domain`, `turso-cloudinary-patterns`, `threejs-mobile-guardrails`, `manual-qa-checklist`
+- **Verification:** Verified all 69 skill folders contain `SKILL.md`, confirmed `docs/` and `AGENTS.md` line counts stay clean, initialized Git repository, and verified initial commit with `git status` and `git log`.
+- **Next Steps / Notes:**
+  - Awaiting final deal confirmation from Leozeo on WhatsApp (Rp 1.3M full package with 3-mode tournament vs Rp 1.0M/1.2M, visual theme preference: green/gold vs dark sporty, and optional Telegram Bot notification).
+  - Once confirmed, scaffold Next.js + Drizzle/Turso + Vitest + Husky pre-commit hooks on the first feature branch.
