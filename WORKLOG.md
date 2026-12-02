@@ -4,6 +4,16 @@
 
 ## Log Entries
 
+### 2026-12-02 16:37 — Lock Confirmed Client Requirements in Docs
+- **Summary:** Updated project specifications with Leozeo's confirmed WhatsApp decisions: full Rp 1.3M scope (including 3-mode tournaments), White–Green signature theme ("Fabrizio Romano" community transfer hub), low-end phone friendly 2D/3D mode, Admin-only Media uploads, and Telegram Bot notifications.
+- **Changes:**
+  - `docs/DOMAIN_RULES.md` — Recorded confirmed brand direction (White–Green), Admin-only media policy, Telegram Bot notifications, and full 3-mode tournament scope.
+  - `docs/ARCHITECTURE.md` — Locked White–Green token direction, Admin-only Cloudinary media uploads, and Telegram Bot integration.
+- **Skills Used:** `transfermarkt-domain`, `turso-cloudinary-patterns`
+- **Verification:** Verified clean diff and commit via `git status` and `git log`.
+- **Next Steps / Notes:**
+  - Confirm with Leozeo whether Aturan A–E numbers are final (or need Admin editing), desired `.my.id` domain name, and target deadline before scaffolding the Next.js app.
+
 ### 2026-12-02 16:32 — Initialize Masterpiece Engineering Workspace & Agent Harness
 - **Summary:** Prepared the full engineering foundation for Transfermarkt Flash Peak before writing application code so all subsequent sessions operate with strict modularity, automated non-visual verification, manual visual QA handoffs, Git rollback safety, and authoritative domain specs extracted from Leozeo's prototype (`index (1).html` v27Nov-G + Maxim) and voice note.
 - **Changes:**

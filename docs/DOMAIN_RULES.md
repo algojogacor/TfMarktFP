@@ -6,7 +6,11 @@
 
 ## 1. Eligibility & Roles
 
-- **Community Identity:** TRANSFERMARKT FLASH PEAK by LEOZEO GAMING (unofficial community platform for *Flash Peak* 5v5 freestyle football).
+- **Community Identity:** TRANSFERMARKT FLASH PEAK by LEOZEO GAMING (unofficial community platform for *Flash Peak* 5v5 freestyle football — positioned as the community's "Fabrizio Romano" transfer hub).
+- **Confirmed Visual Direction:** Light **White–Green** (`Putih–Hijau`) signature identity (clean, readable, mobile-first, with Mode Hemat 2D fallback for low-end devices).
+- **Confirmed Media Policy:** Media tab uploads (images, short clips, news posts) are **Admin-only** (plus automated system posts for registration/negotiation/transfer). Public visitors can view, share links, and copy captions.
+- **Confirmed Notifications:** Stateless **Telegram Bot** push (`Poster + Caption + Link`) on transfer/news events + one-click WhatsApp share link for manual posting to WA groups.
+- **Confirmed Scope:** Full package including **3-Mode Tournament Engine** (`liga`, `cup`, `rrko`).
 - **Minimum Entry Requirement:** Rank World Class **25 Stars** (`Bintang 25`) in the latest Flash Peak season.
 - **Supported Positions (Single & Multi-Position):**
   - Single: `GK`, `CB`, `CM`, `WF`, `ST`

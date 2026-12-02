@@ -7,12 +7,12 @@
 ## 1. Tech Stack
 
 - **Framework:** Next.js 15+ (App Router, Server Components by default) + React 19 + TypeScript (`strict: true`)
-- **Styling:** Tailwind CSS v4 (CSS-first tokens in `src/styles/tokens.css`)
-- **3D Rendering:** Three.js (isolated dynamic client modules, lazy `.glb` loading, 2D fallback)
+- **Styling:** Tailwind CSS v4 (CSS-first tokens in `src/styles/tokens.css`, confirmed **White–Green** community brand identity)
+- **3D Rendering:** Three.js (isolated dynamic client modules, lazy `.glb` loading, **Mode Hemat 2D** fallback for low-end phones)
 - **Database:** Turso (libSQL / SQLite edge) + Drizzle ORM
 - **Validation:** Zod (all API inputs, env vars, and server actions)
-- **Media Storage:** Cloudinary (free tier; client-side image compression `< 300 KB`, Admin-only short video clips)
-- **Notifications (Optional):** Telegram Bot API (`fetch` stateless HTTP from Vercel — zero VM required)
+- **Media Storage:** Cloudinary (free tier; compressed player/sparring avatars `< 300 KB`, **Admin-only** Media tab uploads)
+- **Notifications:** Telegram Bot API (`fetch` stateless HTTP from Vercel — zero VM required) + manual WA share link helper
 - **Testing (Automated by Agent):** Vitest (domain logic, Zod schemas, tournament engine, API route tests)
 - **Hosting & Domain:** Vercel + custom `.my.id` domain
 
