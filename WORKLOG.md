@@ -4,6 +4,21 @@
 
 ## Log Entries
 
+### 2026-12-02 17:46 — Complete Slice 6: Atomic Transfers, Admin-Only Media Hub & Canvas PNG Transfer Poster Helper
+- **Summary:** Implemented server-authoritative atomic transfer execution (single DB transaction updating player club, inserting transfer ledger with exact Aturan A–E split, publishing auto `TRANSFER PLAYER` media post, and logging `audit_logs`, guarded by WIB Transfer schedule), Admin-only Media publishing + Cloudinary image/video uploads, `/media` & `/media/[slug]`, and HTML5 Canvas PNG Transfer Poster + TikTok caption/WhatsApp share helper on branch `feat/transfers-and-media-poster`.
+- **Changes:**
+  - Services: `src/lib/services/schedules.ts`, `transfers.ts`, `media.ts`, `transfers-media.test.ts`.
+  - APIs: `/api/transfers`, `/api/media`, `/api/media/[id]`.
+  - UI & Pages: `src/app/media/page.tsx`, `src/app/media/[slug]/page.tsx`, `src/components/media/TransferPosterGenerator.tsx`, `src/components/admin/AdminTransferMediaTab.tsx` wired into `AdminDashboardClient`.
+- **Skills Used:** `transfermarkt-domain`, `turso-cloudinary-patterns`, `sharp-edges`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (11 test files, 47/47 tests passed)
+  - `npm run build` — PASS (exit 0)
+- **Open Risks / Next Steps:**
+  - Proceed to Slice 7 (`feat/sparring-and-schedules`): Sparring Board (`/sparring`), public sparring registration with direct WhatsApp links, and Admin WIB schedule manager for Sparring & Transfer.
+
 ### 2026-12-02 17:43 — Complete Slice 5: All 12 Flash Peak 3D Characters & Mobile-Safe 360° Inspector
 - **Summary:** Populated all 12 official Flash Peak characters (7 copied read-only from `D:\Projects\web_prime` + 5 newly extracted read-only from `D:\Projects\FlashPeak` with idle animations: Orion, Hayato, Shirou, Moco, Tatsuya), built the lazy-loaded Three.js 360° Character Inspector with strict WebGL disposal and Mode Hemat (2D) fallback, and wired it into Beranda, `/pemain/[id]`, and `/daftar` on branch `feat/3d-character-showcase`.
 - **Changes:**

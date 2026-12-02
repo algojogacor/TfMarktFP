@@ -8,6 +8,7 @@ import type { PlayerDto } from "@/lib/services/players";
 import { Badge, Card, StatTile } from "@/components/ui/primitives";
 import { AdminClubsTab } from "./AdminClubsTab";
 import { AdminPlayersTab } from "./AdminPlayersTab";
+import { AdminTransferMediaTab } from "./AdminTransferMediaTab";
 
 interface AuditItem {
   readonly id: string;
@@ -29,7 +30,9 @@ export function AdminDashboardClient({
   readonly totalViews: number;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"players" | "clubs" | "audit">("players");
+  const [tab, setTab] = useState<"players" | "clubs" | "transfer" | "audit">(
+    "players"
+  );
   const pendingCount = players.filter((p) => !p.verified).length;
 
   async function handleLogout() {
@@ -45,6 +48,7 @@ export function AdminDashboardClient({
             [
               ["players", `Pemain (${players.length})`],
               ["clubs", `Club (${clubs.length})`],
+              ["transfer", "Transfer & Media"],
               ["audit", `Riwayat Aktivitas (${auditLogs.length})`],
             ] as const
           ).map(([key, label]) => (
@@ -85,6 +89,9 @@ export function AdminDashboardClient({
 
       {tab === "players" ? <AdminPlayersTab players={players} /> : null}
       {tab === "clubs" ? <AdminClubsTab clubs={clubs} /> : null}
+      {tab === "transfer" ? (
+        <AdminTransferMediaTab players={players} clubs={clubs} />
+      ) : null}
       {tab === "audit" ? (
         <Card className="space-y-2.5">
           <h2 className="text-base font-bold text-[var(--color-ink)]">
