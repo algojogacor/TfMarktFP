@@ -4,6 +4,20 @@
 
 ## Log Entries
 
+### 2026-12-02 18:50 — Expand Idempotent Seed Script Across All 12 Characters & Subsystems
+- **Summary:** Expanded `scripts/seed.ts` (split cleanly with `scripts/seed-data.ts`) to populate realistic, idempotent demo data across every subsystem (4 clubs, 12 players covering all 12 characters + Tiers E–SS + Free Agents + 1 pending verification, 2 Aturan A–E exact transfers, 4 media posts, 3 sparring listings, 2 tournaments with rosters/matches/stats/votes, default WIB schedules, master code, initial analytics, and audit logs) and executed `npm run db:seed` against local `local.db`.
+- **Changes:**
+  - `scripts/seed-data.ts` — Static club and 12-player seed definitions.
+  - `scripts/seed.ts` — Idempotent seed runner (`onConflictDoNothing`) across all 14 tables.
+- **Skills Used:** `transfermarkt-domain`, `turso-cloudinary-patterns`, `verification-before-completion`
+- **Verification:**
+  - `npm run db:seed` (executed twice consecutively for idempotency) — PASS (exit 0)
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (14 test files, 53/53 tests passed)
+- **Open Risks / Next Steps:**
+  - Local `local.db` is populated and gitignored; run `npm run db:seed` against Turso Cloud only if demo records are desired on staging.
+
 ### 2026-12-02 18:01 — Complete Slice 9: Stateless Telegram Bot Notifier, Security Headers & Full Codebase Hardening
 - **Summary:** Completed the end-to-end Transfermarkt Flash Peak platform on branch `feat/telegram-bot-and-hardening` by wiring the stateless Telegram Bot notifier (`Poster + Caption + Link`) into official transfers and Admin media posts, adding HTTP security headers in `next.config.ts`, exposing Admin Master Committee Code management in `/admin`, and refactoring oversized services/components for modularity.
 - **Changes:**

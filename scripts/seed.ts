@@ -1,4 +1,3 @@
-import { eq } from "drizzle-orm";
 import { getDb } from "../src/db/client";
 import { runMigrations } from "../src/db/migrate";
 import {
@@ -6,120 +5,465 @@ import {
   auditLogs,
   clubs,
   mediaPosts,
+  pageViews,
   players,
   sparringListings,
+  tournamentMatches,
+  tournamentPlayerStats,
+  tournamentPlayers,
+  tournamentTeams,
+  tournamentVotes,
+  tournaments,
+  transfers,
 } from "../src/db/schema";
-import { DEFAULT_OPEN_SCHEDULE } from "../src/lib/domain/schedule";
 import { hashSecret } from "../src/lib/auth/crypto";
+import { calculatePlayerValuation } from "../src/lib/domain/pricing";
+import { DEFAULT_OPEN_SCHEDULE } from "../src/lib/domain/schedule";
+import { SEED_CLUBS, SEED_PLAYERS } from "./seed-data";
 
 async function seed() {
   const db = getDb();
   await runMigrations(db);
   const now = new Date();
 
-  const existingClub = await db
-    .select()
-    .from(clubs)
-    .where(eq(clubs.nameLower, "tim a garuda"))
-    .limit(1);
+  // 1. Clubs (4 clubs)
+  await db
+    .insert(clubs)
+    .values(
+      SEED_CLUBS.map((c) => ({
+        ...c,
+        nameLower: c.name.toLowerCase(),
+        createdAt: now,
+        updatedAt: now,
+      }))
+    )
+    .onConflictDoNothing();
 
-  const clubAId = existingClub[0]?.id ?? "club-tim-a";
-  if (existingClub.length === 0) {
-    await db.insert(clubs).values([
+  // 2. Players (all 12 official characters, Tiers E..SS + Free Agents + 1 Pending)
+  await db
+    .insert(players)
+    .values(
+      SEED_PLAYERS.map((p) => ({
+        ...p,
+        nickLower: p.nick.toLowerCase(),
+        active: true,
+        createdAt: now,
+        updatedAt: now,
+      }))
+    )
+    .onConflictDoNothing();
+
+  // 3. Official Transfer History Ledger (Aturan A-E exact splits)
+  const orionVal = calculatePlayerValuation({
+    isFreeAgent: false,
+    rating: 9.2,
+    starsWc: 210,
+    mvpCount: 135,
+    matchRanked: 320,
+    juara: 2,
+    runnerUp: 1,
+    peringkat3: 1,
+    besar4: 0,
+  });
+  const mocoVal = calculatePlayerValuation({
+    isFreeAgent: true,
+    rating: 7.8,
+    starsWc: 95,
+    mvpCount: 54,
+    matchRanked: 165,
+    juara: 0,
+    runnerUp: 0,
+    peringkat3: 1,
+    besar4: 2,
+  });
+
+  await db
+    .insert(transfers)
+    .values([
       {
-        id: "club-tim-a",
+        id: "tr-demo-orion",
+        playerId: "player-orion-ss",
+        playerNick: "ORION VORTEX",
+        fromClubName: "AVOID PRIME FC",
+        toClubName: "TIM Z PHANTOM",
+        isFreeAgent: false,
+        transferValue: orionVal.transferRp,
+        totalPaid: orionVal.split.totalPaid,
+        playerShare: orionVal.split.player,
+        managementShare: orionVal.split.management,
+        adminShare: orionVal.split.admin,
+        note: "Rekor transfer Tier SS musim ini.",
+        createdAt: new Date(now.getTime() - 3600_000 * 6),
+      },
+      {
+        id: "tr-demo-moco",
+        playerId: "player-moco-b",
+        playerNick: "MOCO VISION",
+        fromClubName: "Free Agent",
+        toClubName: "TIM A GARUDA",
+        isFreeAgent: true,
+        transferValue: mocoVal.transferRp,
+        totalPaid: mocoVal.split.totalPaid,
+        playerShare: mocoVal.split.player,
+        managementShare: mocoVal.split.management,
+        adminShare: mocoVal.split.admin,
+        note: "Rekrutmen Free Agent pengatur serangan.",
+        createdAt: new Date(now.getTime() - 3600_000 * 24),
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 4. Media Posts (4 editorial & auto news)
+  await db
+    .insert(mediaPosts)
+    .values([
+      {
+        id: "media-welcome",
+        slug: "transfermarkt-flash-peak-resmi-dibuka",
+        title: "HERE WE GO: Transfermarkt Flash Peak Resmi Dibuka!",
+        category: "BERITA",
+        characterKey: "maxim",
+        description:
+          "Pusat data market value, nilai transfer Aturan A–E, sparring board, dan turnamen 3 mode komunitas Flash Peak by LEOZEO GAMING kini resmi beroperasi.",
+        isAuto: false,
+        assetsJson: "[]",
+        views: 42,
+        createdAt: new Date(now.getTime() - 3600_000 * 48),
+      },
+      {
+        id: "media-orion-transfer",
+        slug: "here-we-go-orion-vortex-resmi-ke-tim-z-phantom",
+        title: "HERE WE GO: ORION VORTEX Resmi ke TIM Z PHANTOM!",
+        category: "TRANSFER PLAYER",
+        characterKey: "orion",
+        description:
+          "Transfer terbesar bursa komunitas! Striker Tier SS ORION VORTEX resmi bergabung dengan TIM Z PHANTOM dari AVOID PRIME FC setelah kesepakatan penuh antara Manajemen Tim dan Administrasi.",
+        isAuto: true,
+        assetsJson: "[]",
+        views: 118,
+        createdAt: new Date(now.getTime() - 3600_000 * 6),
+      },
+      {
+        id: "media-hayato-nego",
+        slug: "negosiasi-dibuka-hayato-blade-dalam-pembicaraan",
+        title: "NEGOSIASI DIBUKA: HAYATO BLADE Dalam Pembicaraan Transfer",
+        category: "NEGOSIASI PLAYER",
+        characterKey: "hayato",
+        description:
+          "Gelandang Tier S HAYATO BLADE resmi berstatus Negosiasi. Dua klub papan atas dikabarkan sedang berdiskusi melalui Administrasi Transfermarkt Flash Peak.",
+        isAuto: true,
+        assetsJson: "[]",
+        views: 74,
+        createdAt: new Date(now.getTime() - 3600_000 * 12),
+      },
+      {
+        id: "media-trn-rrko",
+        slug: "turnamen-flash-peak-rrko-championship-s1",
+        title: "TURNAMEN BARU: Flash Peak RR-KO Championship S1",
+        category: "TURNAMEN",
+        characterKey: "tatsuya",
+        description:
+          "Empat tim elit (TIM A GARUDA, TIM Z PHANTOM, AVOID PRIME FC, TOMODAKI UNITED) bertarung di format Grup A/B menuju Semifinal dan Final. Vote Best Player favoritmu sekarang!",
+        isAuto: true,
+        assetsJson: "[]",
+        views: 63,
+        createdAt: new Date(now.getTime() - 3600_000 * 3),
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 5. Sparring Board (3 listings)
+  await db
+    .insert(sparringListings)
+    .values([
+      {
+        id: "sparring-demo-1",
+        clubName: "TIM A GARUDA",
+        coach: "Coach Leo",
+        captainName: "Leo",
+        contact1: "6281266298760",
+        preferredDate: "2026-12-05",
+        preferredTime: "20:00 WIB",
+        format: "5v5",
+        mode: "Online / Room FP",
+        lineupText:
+          "LEOZEO GAMING (GK), ANDREW WALL (CB), MOCO VISION (CM), KELLY SPRINT (WF), RAFAEL STRIKE (ST)",
+        notes: "Cari lawan sparring kompetitif, room kami siapkan.",
+        status: "Buka",
+        createdAt: now,
+      },
+      {
+        id: "sparring-demo-2",
+        clubName: "TIM Z PHANTOM",
+        coach: "Coach Raka",
+        captainName: "Raka",
+        contact1: "6281200001111",
+        contact2: "6281277770001",
+        preferredDate: "2026-12-06",
+        preferredTime: "21:00 WIB",
+        format: "5v5",
+        mode: "Online + Live",
+        lineupText: "ORION VORTEX (ST), TATSUYA FLASH (WF)",
+        notes: "Sparring sambil live TikTok komunitas.",
+        status: "Buka",
+        createdAt: new Date(now.getTime() - 3600_000 * 2),
+      },
+      {
+        id: "sparring-demo-3",
+        clubName: "AVOID PRIME FC",
+        coach: "Coach Dimas",
+        captainName: "Dimas",
+        contact1: "6281311112222",
+        preferredTime: "19:30 WIB",
+        format: "6v6",
+        mode: "Online / Room FP",
+        notes: "Slot malam ini sudah terisi penuh.",
+        status: "Penuh",
+        createdAt: new Date(now.getTime() - 3600_000 * 10),
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 6. Tournaments (1 active RR-KO ready for Semifinal + 1 open Liga)
+  await db
+    .insert(tournaments)
+    .values([
+      {
+        id: "trn-rrko-s1",
+        name: "Flash Peak RR-KO Championship S1",
+        format: "rrko",
+        status: "Berlangsung",
+        maxTeams: 16,
+        description:
+          "Turnamen unggulan format Grup A & B menuju Semifinal & Final. Kode Panitia demo: PANITIA1.",
+        committeeCodeHash: hashSecret("PANITIA1"),
+        createdAt: new Date(now.getTime() - 3600_000 * 24),
+        updatedAt: now,
+      },
+      {
+        id: "trn-liga-s1",
+        name: "Sevbar Liga Komunitas FP",
+        format: "liga",
+        status: "Pendaftaran",
+        maxTeams: 12,
+        description:
+          "Liga Round-Robin terbuka untuk seluruh club Flash Peak. Kode Panitia demo: PANITIA2.",
+        committeeCodeHash: hashSecret("PANITIA2"),
+        createdAt: now,
+        updatedAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(tournamentTeams)
+    .values([
+      {
+        id: "tt-1",
+        tournamentId: "trn-rrko-s1",
         name: "TIM A GARUDA",
         nameLower: "tim a garuda",
-        tag: "TAG",
-        manager: "Coach Leo",
-        contact: "6281266298760",
-        city: "Jakarta",
-        description: "Klub komunitas Flash Peak papan atas.",
+        managerName: "Coach Leo",
+        groupName: "Grup A",
         createdAt: now,
-        updatedAt: now,
       },
       {
-        id: "club-tim-z",
+        id: "tt-2",
+        tournamentId: "trn-rrko-s1",
+        name: "TOMODAKI UNITED",
+        nameLower: "tomodaki united",
+        managerName: "Coach Reza",
+        groupName: "Grup A",
+        createdAt: now,
+      },
+      {
+        id: "tt-3",
+        tournamentId: "trn-rrko-s1",
         name: "TIM Z PHANTOM",
         nameLower: "tim z phantom",
-        tag: "TZP",
-        manager: "Coach Raka",
-        contact: "6281200001111",
-        city: "Bandung",
-        description: "Klub kompetitif spesialis turnamen 5v5.",
+        managerName: "Coach Raka",
+        groupName: "Grup B",
         createdAt: now,
-        updatedAt: now,
       },
-    ]);
-  }
-
-  const existingPlayer = await db
-    .select()
-    .from(players)
-    .where(eq(players.nickLower, "leozeo gaming"))
-    .limit(1);
-
-  if (existingPlayer.length === 0) {
-    await db.insert(players).values([
       {
-        id: "player-leozeo",
-        uid: "FP-10001",
+        id: "tt-4",
+        tournamentId: "trn-rrko-s1",
+        name: "AVOID PRIME FC",
+        nameLower: "avoid prime fc",
+        managerName: "Coach Dimas",
+        groupName: "Grup B",
+        createdAt: now,
+      },
+      {
+        id: "tt-liga-1",
+        tournamentId: "trn-liga-s1",
+        name: "TIM A GARUDA",
+        nameLower: "tim a garuda",
+        managerName: "Coach Leo",
+        createdAt: now,
+      },
+      {
+        id: "tt-liga-2",
+        tournamentId: "trn-liga-s1",
+        name: "TIM Z PHANTOM",
+        nameLower: "tim z phantom",
+        managerName: "Coach Raka",
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(tournamentPlayers)
+    .values([
+      {
+        id: "tp-1",
+        tournamentId: "trn-rrko-s1",
+        teamId: "tt-1",
         nick: "LEOZEO GAMING",
-        nickLower: "leozeo gaming",
         position: "GK / CB",
-        clubId: clubAId,
-        isFreeAgent: false,
-        characterKey: "maxim",
-        rating: 8.0,
-        starsWc: 150,
-        mvpCount: 100,
-        matchRanked: 250,
-        totalMatch: 380,
-        trophyCount: 3,
-        juara: 0,
-        runnerUp: 1,
-        peringkat3: 0,
-        besar4: 2,
-        achievementText:
-          "Runner Up Tur Sevbar FP, 4 Besar Tur Tomodaki, 4 Besar Tur Apex Master",
-        transferStatus: "Siap Ditransfer",
-        tiktok: "@transfermarktflashpeak",
-        playerContact: "6281266298760",
-        managerContact: "6281266298760",
-        verified: true,
-        active: true,
         createdAt: now,
-        updatedAt: now,
       },
       {
-        id: "player-rafael-fa",
-        uid: "FP-10002",
-        nick: "RAFAEL STRIKE",
-        nickLower: "rafael strike",
-        position: "ST",
-        clubId: null,
-        isFreeAgent: true,
-        characterKey: "rafael",
-        rating: 7.6,
-        starsWc: 64,
-        mvpCount: 42,
-        matchRanked: 140,
-        totalMatch: 210,
-        trophyCount: 1,
-        juara: 1,
-        runnerUp: 0,
-        peringkat3: 1,
-        besar4: 1,
-        transferStatus: "Siap Ditransfer",
-        playerContact: "6281234567890",
-        verified: true,
-        active: true,
+        id: "tp-2",
+        tournamentId: "trn-rrko-s1",
+        teamId: "tt-1",
+        nick: "MOCO VISION",
+        position: "CM",
         createdAt: now,
-        updatedAt: now,
       },
-    ]);
-  }
+      {
+        id: "tp-3",
+        tournamentId: "trn-rrko-s1",
+        teamId: "tt-3",
+        nick: "ORION VORTEX",
+        position: "ST",
+        createdAt: now,
+      },
+      {
+        id: "tp-4",
+        tournamentId: "trn-rrko-s1",
+        teamId: "tt-4",
+        nick: "HAYATO BLADE",
+        position: "CM / WF",
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
 
+  await db
+    .insert(tournamentMatches)
+    .values([
+      {
+        id: "tm-1",
+        tournamentId: "trn-rrko-s1",
+        roundOrder: 1,
+        roundName: "Grup A",
+        homeTeam: "TIM A GARUDA",
+        awayTeam: "TOMODAKI UNITED",
+        homeGoals: 3,
+        awayGoals: 1,
+        isBye: false,
+        status: "Selesai",
+        createdAt: now,
+      },
+      {
+        id: "tm-2",
+        tournamentId: "trn-rrko-s1",
+        roundOrder: 1,
+        roundName: "Grup B",
+        homeTeam: "TIM Z PHANTOM",
+        awayTeam: "AVOID PRIME FC",
+        homeGoals: 2,
+        awayGoals: 2,
+        isBye: false,
+        status: "Selesai",
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(tournamentPlayerStats)
+    .values([
+      {
+        id: "ts-1",
+        tournamentId: "trn-rrko-s1",
+        matchId: "tm-1",
+        playerNick: "LEOZEO GAMING",
+        teamName: "TIM A GARUDA",
+        goals: 1,
+        assists: 1,
+        saves: 9,
+        createdAt: now,
+      },
+      {
+        id: "ts-2",
+        tournamentId: "trn-rrko-s1",
+        matchId: "tm-1",
+        playerNick: "MOCO VISION",
+        teamName: "TIM A GARUDA",
+        goals: 2,
+        assists: 2,
+        saves: 0,
+        createdAt: now,
+      },
+      {
+        id: "ts-3",
+        tournamentId: "trn-rrko-s1",
+        matchId: "tm-2",
+        playerNick: "ORION VORTEX",
+        teamName: "TIM Z PHANTOM",
+        goals: 2,
+        assists: 0,
+        saves: 0,
+        createdAt: now,
+      },
+      {
+        id: "ts-4",
+        tournamentId: "trn-rrko-s1",
+        matchId: "tm-2",
+        playerNick: "HAYATO BLADE",
+        teamName: "AVOID PRIME FC",
+        goals: 1,
+        assists: 1,
+        saves: 0,
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(tournamentVotes)
+    .values([
+      {
+        id: "tv-1",
+        tournamentId: "trn-rrko-s1",
+        playerNick: "LEOZEO GAMING",
+        teamName: "TIM A GARUDA",
+        voterHash: "seed-voter-1",
+        createdAt: now,
+      },
+      {
+        id: "tv-2",
+        tournamentId: "trn-rrko-s1",
+        playerNick: "ORION VORTEX",
+        teamName: "TIM Z PHANTOM",
+        voterHash: "seed-voter-2",
+        createdAt: now,
+      },
+      {
+        id: "tv-3",
+        tournamentId: "trn-rrko-s1",
+        playerNick: "LEOZEO GAMING",
+        teamName: "TIM A GARUDA",
+        voterHash: "seed-voter-3",
+        createdAt: now,
+      },
+    ])
+    .onConflictDoNothing();
+
+  // 7. System Settings, Initial Analytics & Audit Logs
   await db
     .insert(appSettings)
     .values([
@@ -142,53 +486,32 @@ async function seed() {
     .onConflictDoNothing();
 
   await db
-    .insert(mediaPosts)
-    .values({
-      id: "media-welcome",
-      slug: "transfermarkt-flash-peak-resmi-dibuka",
-      title: "HERE WE GO: Transfermarkt Flash Peak Resmi Dibuka!",
-      category: "BERITA",
-      characterKey: "maxim",
-      description:
-        "Pusat data market value, nilai transfer, sparring board, dan turnamen komunitas Flash Peak by LEOZEO GAMING kini aktif dengan Aturan A–E resmi.",
-      isAuto: false,
-      assetsJson: "[]",
-      views: 1,
-      createdAt: now,
-    })
-    .onConflictDoNothing();
-
-  await db
-    .insert(sparringListings)
-    .values({
-      id: "sparring-demo-1",
-      clubName: "TIM A GARUDA",
-      coach: "Coach Leo",
-      captainName: "Leo",
-      contact1: "6281266298760",
-      preferredTime: "20:00 WIB",
-      format: "5v5",
-      mode: "Online / Room FP",
-      lineupText:
-        "Maxim (GK), Andrew (CB), Homer (CM), Kelly (WF), Rafael (ST)",
-      notes: "Cari lawan sparring santai tapi serius, room kita siapin.",
-      status: "Buka",
-      createdAt: now,
-    })
+    .insert(pageViews)
+    .values([
+      { pageKey: "home", views: 128, updatedAt: now },
+      { pageKey: "ranking", views: 86, updatedAt: now },
+      { pageKey: "pemain", views: 94, updatedAt: now },
+      { pageKey: "media", views: 71, updatedAt: now },
+    ])
     .onConflictDoNothing();
 
   await db
     .insert(auditLogs)
-    .values({
-      id: "audit-seed-init",
-      category: "Admin",
-      actor: "System Seed",
-      summary: "Inisialisasi data demo lokal Transfermarkt Flash Peak.",
-      createdAt: now,
-    })
+    .values([
+      {
+        id: "audit-seed-init",
+        category: "Admin",
+        actor: "System Seed",
+        summary:
+          "Seed awal lengkap: 4 club, 12 player (semua karakter), 2 transfer, 4 media, 3 sparring, dan 2 turnamen.",
+        createdAt: now,
+      },
+    ])
     .onConflictDoNothing();
 
-  console.log("Dev seed completed cleanly.");
+  console.log(
+    "Full seed completed: 4 clubs, 12 players (all 12 characters), 2 transfers, 4 media posts, 3 sparring listings, 2 tournaments."
+  );
 }
 
 seed().catch((err) => {
