@@ -27,6 +27,7 @@ export function AdminLoginForm() {
       if (!res.ok) {
         throw new Error(data.error ?? "Login Admin gagal.");
       }
+      window.dispatchEvent(new Event("tfp-admin-auth-change"));
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login gagal.");

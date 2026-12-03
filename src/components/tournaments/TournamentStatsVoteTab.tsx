@@ -28,13 +28,11 @@ export function TournamentStatsVoteTab({
   readonly onVote: (playerNick: string, teamName: string) => Promise<void>;
 }) {
   const [boardTab, setBoardTab] = useState<LeaderboardTab>("scorers");
-  const [statNick, setStatNick] = useState("");
-  const [statTeam, setStatTeam] = useState(tournament.teams[0]?.name ?? "");
   const [goals, setGoals] = useState(1);
   const [assists, setAssists] = useState(0);
   const [saves, setSaves] = useState(0);
 
-  const candidates = useMemo<CandidateOption[]>(() => {
+  const rosterPlayers = useMemo<CandidateOption[]>(() => {
     const map = new Map<string, CandidateOption>();
     for (const team of tournament.teams) {
       for (const p of team.players) {
@@ -44,20 +42,27 @@ export function TournamentStatsVoteTab({
         }
       }
     }
-    for (const s of tournament.leaderboards.topScorers) {
-      const key = `${s.playerNick.trim().toLowerCase()}::${s.teamName.trim().toLowerCase()}`;
-      if (!map.has(key)) {
-        map.set(key, { key, playerNick: s.playerNick, teamName: s.teamName });
-      }
-    }
     return Array.from(map.values()).sort((a, b) =>
       a.playerNick.localeCompare(b.playerNick)
     );
-  }, [tournament.teams, tournament.leaderboards.topScorers]);
+  }, [tournament.teams]);
 
+  const candidates = rosterPlayers;
+  const [statCandidateKey, setStatCandidateKey] = useState(
+    rosterPlayers[0]?.key ?? ""
+  );
   const [selectedCandidateKey, setSelectedCandidateKey] = useState(
     candidates[0]?.key ?? ""
   );
+
+  const effectiveStatKey = rosterPlayers.some((c) => c.key === statCandidateKey)
+    ? statCandidateKey
+    : (rosterPlayers[0]?.key ?? "");
+  const effectiveVoteKey = candidates.some(
+    (c) => c.key === selectedCandidateKey
+  )
+    ? selectedCandidateKey
+    : (candidates[0]?.key ?? "");
 
   const mvpRows = useMemo(() => {
     const voteLookup = new Map<string, number>();
@@ -84,7 +89,7 @@ export function TournamentStatsVoteTab({
 
   async function handleVoteSubmit(e: FormEvent) {
     e.preventDefault();
-    const chosen = candidates.find((c) => c.key === selectedCandidateKey);
+    const chosen = candidates.find((c) => c.key === effectiveVoteKey);
     if (!chosen) return;
     await onVote(chosen.playerNick, chosen.teamName);
   }
@@ -177,96 +182,118 @@ export function TournamentStatsVoteTab({
         </div>
 
         {canManage ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void onSaveStat(
-                {
-                  action: "stat",
-                  matchId: null,
-                  playerNick: statNick,
-                  teamName: statTeam,
-                  goals,
-                  assists,
-                  saves,
-                },
-                "Statistik pemain tersimpan!"
-              );
-            }}
-            className="space-y-3 border-t border-[var(--color-border)] pt-4"
-          >
-            <p className="text-xs font-bold text-[var(--color-accent)] uppercase">
-              Input Statistik Pertandingan
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <input
-                required
-                value={statNick}
-                onChange={(e) => setStatNick(e.target.value)}
-                placeholder="Nick Pemain *"
-                className="min-h-[40px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-xs"
-              />
-              <input
-                required
-                value={statTeam}
-                onChange={(e) => setStatTeam(e.target.value)}
-                placeholder="Nama Tim *"
-                className="min-h-[40px] rounded-xl border border-[var(--color-border)] bg-white px-3 text-xs"
-              />
+          rosterPlayers.length === 0 ? (
+            <div className="border-t border-[var(--color-border)] pt-4">
+              <p className="text-xs font-bold text-[var(--color-accent)] uppercase">
+                Input Statistik Pertandingan
+              </p>
+              <p className="mt-2 rounded-lg bg-[var(--color-surface-subtle)] p-3 text-xs text-[var(--color-ink-muted)]">
+                Belum ada pemain di roster tim. Tambahkan pemain pada tab{" "}
+                <strong>Peserta</strong> terlebih dahulu agar dapat dicatat
+                statistiknya.
+              </p>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              <label className="text-xs font-semibold">
-                Gol
-                <input
-                  type="number"
-                  min={0}
-                  value={goals}
-                  onChange={(e) =>
-                    setGoals(Math.max(0, Number(e.target.value)))
-                  }
-                  className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
-                />
-              </label>
-              <label className="text-xs font-semibold">
-                Assist
-                <input
-                  type="number"
-                  min={0}
-                  value={assists}
-                  onChange={(e) =>
-                    setAssists(Math.max(0, Number(e.target.value)))
-                  }
-                  className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
-                />
-              </label>
-              <label className="text-xs font-semibold">
-                Save (GK)
-                <input
-                  type="number"
-                  min={0}
-                  value={saves}
-                  onChange={(e) =>
-                    setSaves(Math.max(0, Number(e.target.value)))
-                  }
-                  className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
-                />
-              </label>
-            </div>
-            <button
-              type="submit"
-              className="min-h-[40px] w-full rounded-xl bg-[var(--color-surface-strong)] text-xs font-bold text-white"
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const chosen = rosterPlayers.find(
+                  (c) => c.key === effectiveStatKey
+                );
+                if (!chosen) return;
+                void onSaveStat(
+                  {
+                    action: "stat",
+                    matchId: null,
+                    playerNick: chosen.playerNick,
+                    teamName: chosen.teamName,
+                    goals,
+                    assists,
+                    saves,
+                  },
+                  `Statistik ${chosen.playerNick} (${chosen.teamName}) tersimpan!`
+                );
+              }}
+              className="space-y-3 border-t border-[var(--color-border)] pt-4"
             >
-              Simpan Statistik
-            </button>
-          </form>
+              <p className="text-xs font-bold text-[var(--color-accent)] uppercase">
+                Input Statistik Pertandingan
+              </p>
+              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                Pilih Pemain dari Roster Terdaftar *
+                <select
+                  required
+                  value={effectiveStatKey}
+                  onChange={(e) => setStatCandidateKey(e.target.value)}
+                  className="mt-1 min-h-[42px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-xs font-semibold text-[var(--color-ink)]"
+                >
+                  {rosterPlayers.map((c) => (
+                    <option key={c.key} value={c.key}>
+                      {c.playerNick} — {c.teamName}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                <label className="text-xs font-semibold">
+                  Gol
+                  <input
+                    type="number"
+                    min={0}
+                    value={goals}
+                    onChange={(e) =>
+                      setGoals(Math.max(0, Number(e.target.value)))
+                    }
+                    className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
+                  />
+                </label>
+                <label className="text-xs font-semibold">
+                  Assist
+                  <input
+                    type="number"
+                    min={0}
+                    value={assists}
+                    onChange={(e) =>
+                      setAssists(Math.max(0, Number(e.target.value)))
+                    }
+                    className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
+                  />
+                </label>
+                <label className="text-xs font-semibold">
+                  Save (GK)
+                  <input
+                    type="number"
+                    min={0}
+                    value={saves}
+                    onChange={(e) =>
+                      setSaves(Math.max(0, Number(e.target.value)))
+                    }
+                    className="font-mono-num mt-1 min-h-[38px] w-full rounded-lg border border-[var(--color-border)] px-2"
+                  />
+                </label>
+              </div>
+              <button
+                type="submit"
+                className="min-h-[40px] w-full cursor-pointer rounded-xl bg-[var(--color-surface-strong)] text-xs font-bold text-white"
+              >
+                Simpan Statistik
+              </button>
+            </form>
+          )
         ) : null}
       </Card>
 
       <Card className="space-y-4">
-        <h2 className="flex items-center gap-2 text-base font-bold">
-          <ThumbsUp className="h-4 w-4 text-[var(--color-accent)]" />
-          <span>Voting Best Player (1 Pemilih = 1 Suara)</span>
-        </h2>
+        <div>
+          <h2 className="flex items-center gap-2 text-base font-bold">
+            <ThumbsUp className="h-4 w-4 text-[var(--color-accent)]" />
+            <span>Voting Best Player (1 Pemilih = 1 Suara)</span>
+          </h2>
+          <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+            Setiap perangkat/browser hanya dapat mengirim 1 suara pada turnamen
+            ini.
+          </p>
+        </div>
 
         {candidates.length === 0 ? (
           <p className="rounded-xl bg-[var(--color-surface-subtle)] p-3 text-xs text-[var(--color-ink-muted)]">
@@ -279,7 +306,7 @@ export function TournamentStatsVoteTab({
               Pilih Kandidat Pemain Terdaftar *
               <select
                 required
-                value={selectedCandidateKey}
+                value={effectiveVoteKey}
                 onChange={(e) => setSelectedCandidateKey(e.target.value)}
                 className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--color-border)] bg-white px-3 text-sm font-semibold text-[var(--color-ink)]"
               >

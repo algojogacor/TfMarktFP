@@ -1,6 +1,13 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { AppDb } from "@/db/client";
-import { tournamentMatches, tournamentTeams, tournaments } from "@/db/schema";
+import {
+  tournamentMatches,
+  tournamentPlayerStats,
+  tournamentPlayers,
+  tournamentTeams,
+  tournamentVotes,
+  tournaments,
+} from "@/db/schema";
 import {
   assignBalancedGroups,
   computeTournamentPodium,
@@ -216,4 +223,47 @@ export async function maybeFinalizeTournament(
     .update(tournaments)
     .set({ status: "Selesai", updatedAt: new Date() })
     .where(eq(tournaments.id, tournamentId));
+}
+
+export async function deleteTournament(
+  db: AppDb,
+  tournamentId: string
+): Promise<{ readonly id: string; readonly name: string }> {
+  const existing = await db
+    .select({ id: tournaments.id, name: tournaments.name })
+    .from(tournaments)
+    .where(eq(tournaments.id, tournamentId))
+    .limit(1);
+
+  const trn = existing[0];
+  if (!trn) {
+    throw new ServiceError(404, "NOT_FOUND", "Turnamen tidak ditemukan.");
+  }
+
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(tournamentVotes)
+      .where(eq(tournamentVotes.tournamentId, tournamentId));
+    await tx
+      .delete(tournamentPlayerStats)
+      .where(eq(tournamentPlayerStats.tournamentId, tournamentId));
+    await tx
+      .delete(tournamentMatches)
+      .where(eq(tournamentMatches.tournamentId, tournamentId));
+    await tx
+      .delete(tournamentPlayers)
+      .where(eq(tournamentPlayers.tournamentId, tournamentId));
+    await tx
+      .delete(tournamentTeams)
+      .where(eq(tournamentTeams.tournamentId, tournamentId));
+    await tx.delete(tournaments).where(eq(tournaments.id, tournamentId));
+
+    await recordAuditLog(tx as unknown as AppDb, {
+      category: "Tournament",
+      actor: "Admin",
+      summary: `Admin menghapus turnamen "${trn.name}" beserta seluruh data tim dan pertandingannya.`,
+    });
+  });
+
+  return trn;
 }

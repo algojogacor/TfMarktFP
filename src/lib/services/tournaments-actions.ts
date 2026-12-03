@@ -35,6 +35,7 @@ import {
 export { advanceTournamentStage } from "./tournaments-advance";
 export {
   assignTournamentGroups,
+  deleteTournament,
   removeTournamentTeam,
   setTournamentTeamGroup,
   setTournamentTeamVerified,
@@ -120,8 +121,35 @@ export async function registerTournamentTeam(
 export async function registerTournamentPlayer(
   db: AppDb,
   tournamentId: string,
-  input: z.infer<typeof tournamentPlayerRegisterSchema>
+  input: z.infer<typeof tournamentPlayerRegisterSchema>,
+  options: { readonly isManager?: boolean } = {}
 ) {
+  const trnRows = await db
+    .select({ id: tournaments.id, status: tournaments.status })
+    .from(tournaments)
+    .where(eq(tournaments.id, tournamentId))
+    .limit(1);
+  const trn = trnRows[0];
+  if (!trn) {
+    throw new ServiceError(404, "NOT_FOUND", "Turnamen tidak ditemukan.");
+  }
+  if (trn.status === "Selesai") {
+    throw new ServiceError(
+      400,
+      "TOURNAMENT_FINISHED",
+      "Turnamen sudah selesai. Roster pemain tidak dapat ditambahkan lagi."
+    );
+  }
+  const registrationOpen =
+    trn.status === "Persiapan" || trn.status === "Pendaftaran";
+  if (!registrationOpen && !options.isManager) {
+    throw new ServiceError(
+      403,
+      "REGISTRATION_CLOSED",
+      "Penambahan pemain publik ditutup saat turnamen sedang berlangsung. Hubungi panitia."
+    );
+  }
+
   const teamRows = await db
     .select()
     .from(tournamentTeams)
@@ -141,12 +169,12 @@ export async function registerTournamentPlayer(
     id,
     tournamentId,
     teamId: input.teamId,
-    nick: input.nick,
+    nick: input.nick.trim(),
     position: input.position,
     photoUrl: input.photoUrl ?? null,
     createdAt: new Date(),
   });
-  return { id, nick: input.nick };
+  return { id, nick: input.nick.trim() };
 }
 
 function buildExistingGroups(
@@ -396,12 +424,50 @@ export async function recordPlayerStat(
     isAdmin,
     input.committeeCode
   );
+
+  const targetNick = input.playerNick.trim().toLowerCase();
+  const targetTeam = input.teamName.trim().toLowerCase();
+
+  const [registeredPlayers, registeredTeams] = await Promise.all([
+    db
+      .select({
+        nick: tournamentPlayers.nick,
+        teamId: tournamentPlayers.teamId,
+      })
+      .from(tournamentPlayers)
+      .where(eq(tournamentPlayers.tournamentId, tournamentId)),
+    db
+      .select({ id: tournamentTeams.id, name: tournamentTeams.name })
+      .from(tournamentTeams)
+      .where(eq(tournamentTeams.tournamentId, tournamentId)),
+  ]);
+
+  const teamNameById = new Map(registeredTeams.map((t) => [t.id, t.name]));
+  const matched = registeredPlayers.find((p) => {
+    const tName = teamNameById.get(p.teamId) ?? "";
+    return (
+      p.nick.trim().toLowerCase() === targetNick &&
+      tName.trim().toLowerCase() === targetTeam
+    );
+  });
+
+  if (!matched) {
+    throw new ServiceError(
+      400,
+      "INVALID_STAT_PLAYER",
+      "Pemain tidak terdaftar pada roster tim turnamen ini. Pilih pemain dari roster yang terdaftar."
+    );
+  }
+
+  const canonicalTeamName =
+    teamNameById.get(matched.teamId) ?? input.teamName.trim();
+
   await db.insert(tournamentPlayerStats).values({
     id: randomUUID(),
     tournamentId,
     matchId: input.matchId,
-    playerNick: input.playerNick,
-    teamName: input.teamName,
+    playerNick: matched.nick,
+    teamName: canonicalTeamName,
     goals: input.goals,
     assists: input.assists,
     saves: input.saves,

@@ -25,7 +25,7 @@ export function AdminMasterCodeCard() {
       if (!res.ok) throw new Error(data.error ?? "Gagal memperbarui kode.");
       setMasterCode("");
       setMsg(
-        "Kode Panitia Master turnamen berhasil diperbarui (tersimpan ter-hash)."
+        "Kode Panitia Master turnamen berhasil diperbarui dan tersimpan aman."
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memperbarui kode.");
@@ -44,7 +44,7 @@ export function AdminMasterCodeCard() {
       </div>
       <p className="text-xs text-[var(--color-ink-muted)]">
         Diberikan kepada panitia tepercaya agar dapat membuka turnamen baru
-        tanpa PIN Admin utama. Disimpan aman dalam bentuk salted scrypt hash.
+        tanpa PIN Admin utama. Kode tersimpan aman (terenkripsi).
       </p>
       {error ? <ErrorState message={error} /> : null}
       {msg ? (

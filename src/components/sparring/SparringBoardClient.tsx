@@ -103,7 +103,7 @@ export function SparringBoardClient({
                 : "border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:border-[var(--color-accent)]"
             }`}
           >
-            {s === "ALL" ? "Semua Status" : s}
+            {s === "ALL" ? "Semua Status" : s === "Buka" ? "Tersedia" : s}
           </button>
         ))}
       </div>
@@ -128,7 +128,7 @@ export function SparringBoardClient({
                           : "neutral"
                     }
                   >
-                    {item.status}
+                    {item.status === "Buka" ? "Tersedia" : item.status}
                   </Badge>
                   <div className="flex gap-1.5">
                     <Badge tone="neutral">{item.format}</Badge>

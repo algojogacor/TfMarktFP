@@ -59,6 +59,9 @@ export function TournamentTeamsTab({
 
   const registrationOpen =
     tournament.status === "Persiapan" || tournament.status === "Pendaftaran";
+  const canAddPlayer =
+    registrationOpen || (canManage && tournament.status !== "Selesai");
+  const showCardActions = canAddPlayer || canManage;
 
   const groupChoices = (() => {
     if (tournament.format === "rrko") return ["Grup A", "Grup B"];
@@ -305,86 +308,90 @@ export function TournamentTeamsTab({
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--color-border)] pt-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAddingPlayerTeamId((prev) =>
-                      prev === t.id ? null : t.id
-                    )
-                  }
-                  className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--color-border)] bg-white px-2 text-[11px] font-bold text-[var(--color-accent-strong)]"
-                >
-                  <UserPlus className="h-3 w-3" />
-                  <span>Tambah Pemain</span>
-                </button>
-
-                {canManage && groupChoices.length > 0 && registrationOpen ? (
-                  <select
-                    aria-label={`Pilih grup untuk ${t.name}`}
-                    value={t.groupName ?? ""}
-                    onChange={(e) =>
-                      void onPatch(
-                        {
-                          action: "set_team_group",
-                          teamId: t.id,
-                          groupName: e.target.value || null,
-                        },
-                        `Grup tim ${t.name} diperbarui.`
-                      )
-                    }
-                    className="min-h-[30px] rounded-md border border-[var(--color-border)] bg-white px-2 text-[11px] font-semibold"
-                  >
-                    <option value="">Belum ada grup</option>
-                    {groupChoices.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
-                ) : null}
-
-                {canManage ? (
-                  <>
+              {showCardActions ? (
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--color-border)] pt-2">
+                  {canAddPlayer ? (
                     <button
                       type="button"
                       onClick={() =>
-                        void onPatch(
-                          {
-                            action: "verify_team",
-                            teamId: t.id,
-                            verified: !t.verified,
-                          },
-                          t.verified
-                            ? `Status tim ${t.name} dikembalikan ke menunggu.`
-                            : `Tim ${t.name} diverifikasi!`
+                        setAddingPlayerTeamId((prev) =>
+                          prev === t.id ? null : t.id
                         )
                       }
-                      className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[var(--color-border)] bg-white px-2 text-[11px] font-bold text-[var(--color-ink)]"
+                      className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-md border border-[var(--color-border)] bg-white px-2 text-[11px] font-bold text-[var(--color-accent-strong)]"
                     >
-                      <CheckCircle2 className="h-3 w-3 text-[var(--color-accent)]" />
-                      <span>{t.verified ? "Batal Verif" : "Verifikasi"}</span>
+                      <UserPlus className="h-3 w-3" />
+                      <span>Tambah Pemain</span>
                     </button>
-                    {registrationOpen ? (
+                  ) : null}
+
+                  {canManage && groupChoices.length > 0 && registrationOpen ? (
+                    <select
+                      aria-label={`Pilih grup untuk ${t.name}`}
+                      value={t.groupName ?? ""}
+                      onChange={(e) =>
+                        void onPatch(
+                          {
+                            action: "set_team_group",
+                            teamId: t.id,
+                            groupName: e.target.value || null,
+                          },
+                          `Grup tim ${t.name} diperbarui.`
+                        )
+                      }
+                      className="min-h-[30px] rounded-md border border-[var(--color-border)] bg-white px-2 text-[11px] font-semibold"
+                    >
+                      <option value="">Belum ada grup</option>
+                      {groupChoices.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
+
+                  {canManage ? (
+                    <>
                       <button
                         type="button"
                         onClick={() =>
                           void onPatch(
-                            { action: "remove_team", teamId: t.id },
-                            `Tim ${t.name} dihapus dari daftar.`
+                            {
+                              action: "verify_team",
+                              teamId: t.id,
+                              verified: !t.verified,
+                            },
+                            t.verified
+                              ? `Status tim ${t.name} dikembalikan ke menunggu.`
+                              : `Tim ${t.name} diverifikasi!`
                           )
                         }
-                        aria-label={`Hapus tim ${t.name}`}
-                        className="inline-flex min-h-[30px] items-center rounded-md border border-[var(--color-danger)]/30 bg-white px-2 text-[11px] font-bold text-[var(--color-danger)]"
+                        className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-md border border-[var(--color-border)] bg-white px-2 text-[11px] font-bold text-[var(--color-ink)]"
                       >
-                        <Trash2 className="h-3 w-3" />
+                        <CheckCircle2 className="h-3 w-3 text-[var(--color-accent)]" />
+                        <span>{t.verified ? "Batal Verif" : "Verifikasi"}</span>
                       </button>
-                    ) : null}
-                  </>
-                ) : null}
-              </div>
+                      {registrationOpen ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void onPatch(
+                              { action: "remove_team", teamId: t.id },
+                              `Tim ${t.name} dihapus dari daftar.`
+                            )
+                          }
+                          aria-label={`Hapus tim ${t.name}`}
+                          className="inline-flex min-h-[30px] cursor-pointer items-center rounded-md border border-[var(--color-danger)]/30 bg-white px-2 text-[11px] font-bold text-[var(--color-danger)]"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
+              ) : null}
 
-              {addingPlayerTeamId === t.id ? (
+              {canAddPlayer && addingPlayerTeamId === t.id ? (
                 <form
                   onSubmit={(e) => void handleAddPlayerSubmit(e, t.id)}
                   className="flex flex-wrap gap-1.5 pt-1"

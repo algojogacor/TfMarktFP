@@ -28,7 +28,6 @@ export function CharacterShowcase({
   const [activated, setActivated] = useState(autoLoad);
   const [loading3d, setLoading3d] = useState(autoLoad);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   const handleReady = useCallback(() => {
     setLoading3d(false);
@@ -42,7 +41,6 @@ export function CharacterShowcase({
   const show3d = !isLiteMode && activated && !errorMsg && Boolean(character);
   const fallbackImage =
     customAvatarUrl ?? character?.cardImagePath ?? "/assets/brand/logo.jpg";
-  const imageReady = loadedSrc === fallbackImage;
 
   return (
     <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-gradient-to-b from-[var(--color-surface-subtle)] to-white">
@@ -66,19 +64,14 @@ export function CharacterShowcase({
           </>
         ) : (
           <div className="relative flex h-full flex-col items-center justify-center p-4">
-            {!imageReady ? (
-              <div className="pointer-events-none absolute inset-6 animate-pulse rounded-xl bg-[var(--color-surface-subtle)]" />
-            ) : null}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={fallbackImage}
               src={fallbackImage}
               alt={character?.name ?? characterKey}
-              onLoad={() => setLoadedSrc(fallbackImage)}
-              onError={() => setLoadedSrc(fallbackImage)}
-              className={`max-h-full w-auto rounded-lg object-contain transition-opacity duration-200 ${
-                imageReady ? "opacity-100" : "opacity-0"
-              }`}
+              loading="eager"
+              decoding="async"
+              className="max-h-full w-auto rounded-lg object-contain"
             />
           </div>
         )}
@@ -94,10 +87,10 @@ export function CharacterShowcase({
             {errorMsg
               ? errorMsg
               : show3d
-                ? "Geser untuk putar 360° • Cubit/scroll untuk zoom"
+                ? "Mode Visual 3D aktif • Geser untuk putar 360°"
                 : isLiteMode
-                  ? "Mode Hemat 2D aktif untuk performa lebih ringan"
-                  : "Klik tombol Inspeksi 3D 360° untuk melihat tampilan 3D"}
+                  ? "Mode Hemat 2D aktif (potret ringan untuk semua HP)"
+                  : "Mode Visual 3D siap • Klik untuk memuat model 360°"}
           </p>
         </div>
 
@@ -108,7 +101,7 @@ export function CharacterShowcase({
             className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-md border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-2.5 text-xs font-bold text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]"
           >
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ke Mode 2D</span>
+            <span>Kembali ke 2D</span>
           </button>
         ) : (
           <button
@@ -125,7 +118,7 @@ export function CharacterShowcase({
               className="h-3.5 w-3.5 text-[var(--color-pitch-signal)]"
               aria-hidden="true"
             />
-            <span>Inspeksi 3D 360°</span>
+            <span>Buka 3D 360°</span>
           </button>
         )}
       </div>

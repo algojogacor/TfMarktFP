@@ -28,23 +28,26 @@ export async function POST(
     const parsed = bodySchema.parse(await request.json());
     const db = await getReadyDb();
 
-    if (parsed.kind === "team") {
-      let isVerifiedByPanitia = await isAdminAuthenticated();
-      if (!isVerifiedByPanitia && parsed.committeeCode) {
-        try {
-          await assertCanManageTournament(db, id, false, parsed.committeeCode);
-          isVerifiedByPanitia = true;
-        } catch {
-          isVerifiedByPanitia = false;
-        }
+    let isManager = await isAdminAuthenticated();
+    if (!isManager && parsed.committeeCode) {
+      try {
+        await assertCanManageTournament(db, id, false, parsed.committeeCode);
+        isManager = true;
+      } catch {
+        isManager = false;
       }
+    }
+
+    if (parsed.kind === "team") {
       const team = await registerTournamentTeam(db, id, parsed, {
-        isVerifiedByPanitia,
+        isVerifiedByPanitia: isManager,
       });
       revalidateMarketTags(CACHE_TAGS.tournaments, CACHE_TAGS.home);
       return NextResponse.json({ team }, { status: 201 });
     }
-    const player = await registerTournamentPlayer(db, id, parsed);
+    const player = await registerTournamentPlayer(db, id, parsed, {
+      isManager,
+    });
     revalidateMarketTags(CACHE_TAGS.tournaments, CACHE_TAGS.home);
     return NextResponse.json({ player }, { status: 201 });
   } catch (err) {

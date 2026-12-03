@@ -7,6 +7,7 @@ import { jsonError, ServiceError } from "@/lib/services/http";
 import {
   advanceTournamentStage,
   assignTournamentGroups,
+  deleteTournament,
   generateTournamentSchedule,
   recordMatchScore,
   recordPlayerStat,
@@ -135,6 +136,29 @@ export async function PATCH(
     revalidateMarketTags(CACHE_TAGS.tournaments, CACHE_TAGS.home);
     const detail = await getTournamentDetail(db, id);
     return NextResponse.json({ tournament: detail });
+  } catch (err) {
+    return jsonError(err);
+  }
+}
+
+export async function DELETE(
+  _request: Request,
+  context: { readonly params: Promise<{ readonly id: string }> }
+) {
+  try {
+    const isAdmin = await isAdminAuthenticated();
+    if (!isAdmin) {
+      throw new ServiceError(
+        401,
+        "UNAUTHORIZED",
+        "Hanya Admin yang dapat menghapus turnamen."
+      );
+    }
+    const { id } = await context.params;
+    const db = await getReadyDb();
+    const deleted = await deleteTournament(db, id);
+    revalidateMarketTags(CACHE_TAGS.tournaments, CACHE_TAGS.home);
+    return NextResponse.json({ deleted });
   } catch (err) {
     return jsonError(err);
   }

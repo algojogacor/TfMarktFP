@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { formatRupiah } from "@/lib/domain/pricing";
 import type { ClubDto } from "@/lib/services/clubs";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge, Card, ErrorState } from "@/components/ui/primitives";
 
 export function AdminClubsTab({
@@ -19,7 +20,12 @@ export function AdminClubsTab({
   const [contact, setContact] = useState("");
   const [city, setCity] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{
+    readonly id: string;
+    readonly name: string;
+  } | null>(null);
 
   async function handleCreate(e: FormEvent) {
     e.preventDefault();
@@ -46,15 +52,23 @@ export function AdminClubsTab({
     }
   }
 
-  async function handleDelete(id: string, clubName: string) {
-    if (!window.confirm(`Hapus club ${clubName}?`)) return;
+  async function confirmDelete() {
+    if (!confirmTarget) return;
+    setDeleting(true);
     setError(null);
-    const res = await fetch(`/api/clubs/${id}`, { method: "DELETE" });
-    if (!res.ok) {
-      setError("Gagal menghapus club.");
-      return;
+    try {
+      const res = await fetch(`/api/clubs/${confirmTarget.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        setError("Gagal menghapus club.");
+        return;
+      }
+      setConfirmTarget(null);
+      router.refresh();
+    } finally {
+      setDeleting(false);
     }
-    router.refresh();
   }
 
   return (
@@ -129,15 +143,29 @@ export function AdminClubsTab({
             </div>
             <button
               type="button"
-              onClick={() => handleDelete(c.id, c.name)}
+              onClick={() => setConfirmTarget({ id: c.id, name: c.name })}
               aria-label={`Hapus ${c.name}`}
-              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#f5b8b8] text-[var(--color-danger)]"
+              className="inline-flex min-h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-lg border border-[#f5b8b8] text-[var(--color-danger)]"
             >
               <Trash2 className="h-4 w-4" />
             </button>
           </Card>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={confirmTarget !== null}
+        title="Hapus Club Permanen?"
+        description={
+          confirmTarget
+            ? `Club "${confirmTarget.name}" akan dihapus dari direktori club.`
+            : ""
+        }
+        confirmLabel="Ya, Hapus Club"
+        busy={deleting}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </div>
   );
 }

@@ -117,7 +117,11 @@ export function TournamentDetailClient({
     const res = await fetch(`/api/tournaments/${tournament.id}/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: "player", ...payload }),
+      body: JSON.stringify({
+        kind: "player",
+        ...payload,
+        committeeCode: verifiedCode ?? undefined,
+      }),
     });
     const data = await res.json();
     if (!res.ok) {

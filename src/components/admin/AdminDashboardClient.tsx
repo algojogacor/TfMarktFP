@@ -7,12 +7,14 @@ import type { ScheduleConfig } from "@/lib/domain/schedule";
 import type { ClubDto } from "@/lib/services/clubs";
 import type { PlayerDto } from "@/lib/services/players";
 import type { SparringDto } from "@/lib/services/sparring";
+import type { TournamentSummaryDto } from "@/lib/services/tournaments-core";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge, Card, StatTile } from "@/components/ui/primitives";
 import { AdminClubsTab } from "./AdminClubsTab";
 import { AdminPlayersTab } from "./AdminPlayersTab";
 import { AdminSchedulesTab } from "./AdminSchedulesTab";
+import { AdminTournamentsTab } from "./AdminTournamentsTab";
 import { AdminTransferMediaTab } from "./AdminTransferMediaTab";
 
 interface AuditItem {
@@ -23,10 +25,14 @@ interface AuditItem {
   readonly createdAt: number;
 }
 
+type AdminTabKey =
+  "players" | "clubs" | "transfer" | "tournaments" | "schedules" | "audit";
+
 export function AdminDashboardClient({
   players,
   clubs,
   sparrings,
+  tournaments,
   sparringSchedule,
   transferSchedule,
   auditLogs,
@@ -35,28 +41,26 @@ export function AdminDashboardClient({
   readonly players: readonly PlayerDto[];
   readonly clubs: readonly ClubDto[];
   readonly sparrings: readonly SparringDto[];
+  readonly tournaments: readonly TournamentSummaryDto[];
   readonly sparringSchedule: ScheduleConfig;
   readonly transferSchedule: ScheduleConfig;
   readonly auditLogs: readonly AuditItem[];
   readonly totalViews: number;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<
-    "players" | "clubs" | "transfer" | "schedules" | "audit"
-  >("players");
+  const [tab, setTab] = useState<AdminTabKey>("players");
   const pendingCount = players.filter((p) => !p.verified).length;
 
   async function handleLogout() {
     await fetch("/api/admin/auth", { method: "DELETE" });
+    window.dispatchEvent(new Event("tfp-admin-auth-change"));
     router.refresh();
   }
 
   return (
     <Tabs
       value={tab}
-      onValueChange={(v) =>
-        setTab(v as "players" | "clubs" | "transfer" | "schedules" | "audit")
-      }
+      onValueChange={(v) => setTab(v as AdminTabKey)}
       className="space-y-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -64,6 +68,9 @@ export function AdminDashboardClient({
           <TabsTrigger value="players">Pemain ({players.length})</TabsTrigger>
           <TabsTrigger value="clubs">Club ({clubs.length})</TabsTrigger>
           <TabsTrigger value="transfer">Transfer &amp; Media</TabsTrigger>
+          <TabsTrigger value="tournaments">
+            Turnamen ({tournaments.length})
+          </TabsTrigger>
           <TabsTrigger value="schedules">Jadwal WIB &amp; Sparring</TabsTrigger>
           <TabsTrigger value="audit">
             Riwayat Aktivitas ({auditLogs.length})
@@ -100,6 +107,9 @@ export function AdminDashboardClient({
       </TabsContent>
       <TabsContent value="transfer">
         <AdminTransferMediaTab players={players} clubs={clubs} />
+      </TabsContent>
+      <TabsContent value="tournaments">
+        <AdminTournamentsTab tournaments={tournaments} />
       </TabsContent>
       <TabsContent value="schedules">
         <AdminSchedulesTab

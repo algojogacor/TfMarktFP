@@ -49,7 +49,7 @@ export default async function MediaDetailPage({
           <div className="flex items-center gap-2">
             <Badge tone="solid">{post.category}</Badge>
             {post.isAuto ? (
-              <Badge tone="neutral">Otomatis Sistem</Badge>
+              <Badge tone="neutral">Rilis Resmi</Badge>
             ) : (
               <Badge tone="green">Publikasi Admin</Badge>
             )}

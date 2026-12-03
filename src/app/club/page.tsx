@@ -3,8 +3,10 @@ import { MapPin, Users } from "lucide-react";
 import { getReadyDb } from "@/db/ensure";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
 import { getCachedPublicClubs, trackPageViewAsync } from "@/lib/cache";
+import { maskContact } from "@/lib/domain/characters";
 import { formatRupiah } from "@/lib/domain/pricing";
 import { listClubsWithStats } from "@/lib/services/clubs";
+import { MaskedContactValue } from "@/components/ui/masked-contact";
 import {
   Badge,
   Card,
@@ -25,7 +27,7 @@ const CLUB_BADGE_PALETTES = [
   "bg-[#1b6e2f] text-white",
   "bg-[#1e3a5f] text-white",
   "bg-[#7c2d12] text-[#ffedd5]",
-  "bg-[#5b21b6] text-[#ede9fe]",
+  "bg-[#2d3a32] text-[#e4efe3]",
   "bg-[#0f5b52] text-white",
 ] as const;
 
@@ -93,9 +95,16 @@ export default async function ClubPage() {
                     <h2 className="mt-1.5 truncate text-2xl leading-tight font-extrabold text-[var(--color-ink)] uppercase">
                       {club.name}
                     </h2>
-                    <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-                      Manajer: <strong>{club.manager}</strong> • {club.contact}
-                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[var(--color-ink-muted)]">
+                      <span>
+                        Manajer: <strong>{club.manager}</strong> •
+                      </span>
+                      <MaskedContactValue
+                        compact
+                        maskedValue={maskContact(club.contact)}
+                        adminValue={isAdmin ? club.contact : null}
+                      />
+                    </div>
                   </div>
                 </div>
 

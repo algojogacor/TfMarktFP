@@ -4,9 +4,11 @@ import {
   advanceTournamentStage,
   assignTournamentGroups,
   castBestPlayerVote,
+  deleteTournament,
   generateTournamentSchedule,
   recordMatchScore,
   recordPlayerStat,
+  registerTournamentPlayer,
   registerTournamentTeam,
   setTournamentTeamVerified,
 } from "./tournaments-actions";
@@ -76,6 +78,10 @@ describe("3-mode tournament services (Master Code, RR-KO, Cup, Voting)", () => {
           managerName: "Mgr",
           contact: null,
           logoUrl: null,
+          roster:
+            name === "Tim A1"
+              ? [{ nick: "LEOZEO GAMING", position: "ST" }]
+              : [{ nick: `Pemain ${name}`, position: "CM" }],
           committeeCode: null,
         });
       }
@@ -84,6 +90,40 @@ describe("3-mode tournament services (Master Code, RR-KO, Cup, Voting)", () => {
       await generateTournamentSchedule(db, trn.id, false, "PANITIA1");
       const afterGroup = await getTournamentDetail(db, trn.id);
       expect(afterGroup?.matches).toHaveLength(2);
+
+      // Public roster addition blocked while tournament is Berlangsung
+      await expect(
+        registerTournamentPlayer(
+          db,
+          trn.id,
+          {
+            teamId: afterGroup!.teams[0]!.id,
+            nick: "Penyusup Publik",
+            position: "ST",
+            photoUrl: null,
+            committeeCode: null,
+          },
+          { isManager: false }
+        )
+      ).rejects.toThrow(/ditutup/i);
+
+      // Unregistered player stat rejected by server
+      await expect(
+        recordPlayerStat(
+          db,
+          trn.id,
+          {
+            matchId: null,
+            playerNick: "Unregistered Ghost",
+            teamName: "Tim A1",
+            goals: 5,
+            assists: 0,
+            saves: 0,
+            committeeCode: "PANITIA1",
+          },
+          false
+        )
+      ).rejects.toThrow(/tidak terdaftar/i);
 
       // Score group matches
       for (const m of afterGroup!.matches) {
@@ -314,6 +354,27 @@ describe("3-mode tournament services (Master Code, RR-KO, Cup, Voting)", () => {
       expect(done?.podium?.champion).toBeTruthy();
       expect(done?.podium?.runnerUp).toBeTruthy();
       expect(done?.podium?.thirdPlace).toBeTruthy();
+
+      // Roster addition strictly blocked even for managers once tournament is Selesai
+      await expect(
+        registerTournamentPlayer(
+          db,
+          trn.id,
+          {
+            teamId: done!.teams[0]!.id,
+            nick: "Late Addition",
+            position: "GK",
+            photoUrl: null,
+            committeeCode: "CUP123",
+          },
+          { isManager: true }
+        )
+      ).rejects.toThrow(/sudah selesai/i);
+
+      // Admin deleteTournament removes tournament and all child rows cleanly
+      const removed = await deleteTournament(db, trn.id);
+      expect(removed.id).toBe(trn.id);
+      expect(await getTournamentDetail(db, trn.id)).toBeNull();
     } finally {
       close();
     }

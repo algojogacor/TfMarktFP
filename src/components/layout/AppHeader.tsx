@@ -1,9 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Box, Layers, Menu, UserPlus, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  Box,
+  Layers,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRenderMode } from "./ModeContext";
 
@@ -21,11 +29,80 @@ const NAV_ITEMS = [
 
 export function AppHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const { isLiteMode, toggleMode } = useRenderMode();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function checkAdmin() {
+      try {
+        const res = await fetch("/api/admin/auth", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { authenticated?: boolean };
+        if (active) setIsAdmin(Boolean(data.authenticated));
+      } catch {
+        // Ignore transient network errors when checking admin banner
+      }
+    }
+    void checkAdmin();
+    const onAuthChange = () => void checkAdmin();
+    window.addEventListener("tfp-admin-auth-change", onAuthChange);
+    return () => {
+      active = false;
+      window.removeEventListener("tfp-admin-auth-change", onAuthChange);
+    };
+  }, [pathname]);
+
+  async function handleAdminLogout() {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/admin/auth", { method: "DELETE" });
+      setIsAdmin(false);
+      window.dispatchEvent(new Event("tfp-admin-auth-change"));
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--color-border-strong)] bg-[var(--color-surface)]/95 backdrop-blur-sm">
+      {isAdmin ? (
+        <div className="bg-[var(--color-surface-strong)] text-xs text-[var(--color-ink-inverse)]">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <ShieldCheck
+                className="h-3.5 w-3.5 text-[var(--color-pitch-signal)]"
+                aria-hidden="true"
+              />
+              <span>Sesi Admin Aktif</span>
+              <span className="hidden text-[var(--color-ink-inverse-muted)] sm:inline">
+                • Nomor WA publik tetap disamarkan sampai dibuka
+              </span>
+            </span>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/admin"
+                className="font-bold text-[var(--color-pitch-signal)] hover:underline"
+              >
+                Panel Admin
+              </Link>
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={() => void handleAdminLogout()}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-[4px] border border-white/25 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white transition-colors hover:bg-white/20 disabled:opacity-50"
+              >
+                <LogOut className="h-3 w-3" aria-hidden="true" />
+                <span>{loggingOut ? "Keluar..." : "Keluar Admin"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       <div
         className="h-[3px] w-full bg-[var(--color-accent)]"
         aria-hidden="true"
@@ -87,7 +164,12 @@ export function AppHeader() {
           <button
             type="button"
             onClick={toggleMode}
-            title="Alihkan antara Mode Hemat 2D (ringan) dan Mode Visual 3D"
+            aria-pressed={!isLiteMode}
+            title={
+              isLiteMode
+                ? "Mode Hemat 2D sedang aktif. Klik untuk beralih ke Visual 3D"
+                : "Mode Visual 3D sedang aktif. Klik untuk kembali ke Mode Hemat 2D"
+            }
             className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-bold whitespace-nowrap transition-colors ${
               isLiteMode
                 ? "border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] text-[var(--color-ink)] hover:border-[var(--color-accent)]"
@@ -100,12 +182,12 @@ export function AppHeader() {
                   className="h-3.5 w-3.5 text-[var(--color-accent)]"
                   aria-hidden="true"
                 />
-                <span>Hemat 2D</span>
+                <span>Mode: Hemat 2D</span>
               </>
             ) : (
               <>
                 <Box className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Visual 3D</span>
+                <span>Mode: Visual 3D</span>
               </>
             )}
           </button>

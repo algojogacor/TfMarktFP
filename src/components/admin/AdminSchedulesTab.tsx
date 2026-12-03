@@ -9,6 +9,7 @@ import {
   type ScheduleMode,
 } from "@/lib/domain/schedule";
 import type { SparringDto } from "@/lib/services/sparring";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Card, ErrorState } from "@/components/ui/primitives";
 import { AdminMasterCodeCard } from "./AdminMasterCodeCard";
 
@@ -189,6 +190,11 @@ export function AdminSchedulesTab({
   readonly sparrings: readonly SparringDto[];
 }) {
   const router = useRouter();
+  const [confirmTarget, setConfirmTarget] = useState<{
+    readonly id: string;
+    readonly clubName: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   async function updateStatus(id: string, status: string) {
     await fetch(`/api/sparring/${id}`, {
@@ -199,10 +205,16 @@ export function AdminSchedulesTab({
     router.refresh();
   }
 
-  async function removeSparring(id: string) {
-    if (!window.confirm("Hapus jadwal sparring ini?")) return;
-    await fetch(`/api/sparring/${id}`, { method: "DELETE" });
-    router.refresh();
+  async function confirmRemoveSparring() {
+    if (!confirmTarget) return;
+    setDeleting(true);
+    try {
+      await fetch(`/api/sparring/${confirmTarget.id}`, { method: "DELETE" });
+      setConfirmTarget(null);
+      router.refresh();
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -250,15 +262,17 @@ export function AdminSchedulesTab({
                     onChange={(e) => updateStatus(s.id, e.target.value)}
                     className="min-h-[36px] rounded-lg border border-[var(--color-border)] bg-white px-2 text-xs font-semibold"
                   >
-                    <option value="Buka">Buka</option>
+                    <option value="Buka">Tersedia</option>
                     <option value="Penuh">Penuh</option>
                     <option value="Selesai">Selesai</option>
                   </select>
                   <button
                     type="button"
-                    onClick={() => removeSparring(s.id)}
+                    onClick={() =>
+                      setConfirmTarget({ id: s.id, clubName: s.clubName })
+                    }
                     aria-label={`Hapus ${s.clubName}`}
-                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-[#f5b8b8] text-[var(--color-danger)]"
+                    className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg border border-[#f5b8b8] text-[var(--color-danger)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -268,6 +282,20 @@ export function AdminSchedulesTab({
           </div>
         )}
       </Card>
+
+      <ConfirmDialog
+        open={confirmTarget !== null}
+        title="Hapus Jadwal Sparring?"
+        description={
+          confirmTarget
+            ? `Jadwal sparring "${confirmTarget.clubName}" akan dihapus dari papan sparring.`
+            : ""
+        }
+        confirmLabel="Ya, Hapus Jadwal"
+        busy={deleting}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={() => void confirmRemoveSparring()}
+      />
     </div>
   );
 }

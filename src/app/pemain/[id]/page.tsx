@@ -6,11 +6,17 @@ import { ArrowLeft, CheckCircle2, Lock, MessageCircle } from "lucide-react";
 import { getReadyDb } from "@/db/ensure";
 import { transfers } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/auth/cookies";
-import { COMMUNITY_CONTACT, toWhatsAppUrl } from "@/lib/domain/characters";
+import {
+  COMMUNITY_CONTACT,
+  maskContact,
+  toWhatsAppUrl,
+} from "@/lib/domain/characters";
 import { formatRupiah } from "@/lib/domain/pricing";
 import { getPlayerById } from "@/lib/services/players";
+import { getTierBadgeTone, getTransferStatusTone } from "@/lib/ui/tier-badge";
 import { BorderBeam } from "@/components/magicui/border-beam";
 import { Button } from "@/components/ui/button";
+import { MaskedContactValue } from "@/components/ui/masked-contact";
 import { Badge, Card } from "@/components/ui/primitives";
 import { CharacterShowcase } from "@/components/three/CharacterShowcase";
 
@@ -89,27 +95,23 @@ export default async function PlayerDetailPage({
                 {player.uid}
               </span>
             </div>
-            <div className="flex items-center justify-between py-2.5">
+            <div className="flex items-center justify-between gap-2 py-2.5">
               <span className="text-xs font-bold tracking-wide text-[var(--color-ink-muted)] uppercase">
                 Kontak Player
               </span>
-              <span className="font-mono-num inline-flex items-center gap-1 font-bold text-[var(--color-ink)]">
-                {!isAdmin ? (
-                  <Lock className="h-3 w-3 text-[var(--color-ink-muted)]" />
-                ) : null}
-                {player.playerContact}
-              </span>
+              <MaskedContactValue
+                maskedValue={maskContact(player.playerContact)}
+                adminValue={isAdmin ? player.playerContact : null}
+              />
             </div>
-            <div className="flex items-center justify-between py-2.5">
+            <div className="flex items-center justify-between gap-2 py-2.5">
               <span className="text-xs font-bold tracking-wide text-[var(--color-ink-muted)] uppercase">
                 Kontak Manajemen
               </span>
-              <span className="font-mono-num inline-flex items-center gap-1 font-bold text-[var(--color-ink)]">
-                {!isAdmin ? (
-                  <Lock className="h-3 w-3 text-[var(--color-ink-muted)]" />
-                ) : null}
-                {player.managerContact}
-              </span>
+              <MaskedContactValue
+                maskedValue={maskContact(player.managerContact)}
+                adminValue={isAdmin ? player.managerContact : null}
+              />
             </div>
           </div>
 
@@ -140,19 +142,14 @@ export default async function PlayerDetailPage({
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge tone="neutral">{player.position}</Badge>
               <Badge
-                tone={isTierSS ? "gold" : player.isFreeAgent ? "gold" : "solid"}
+                tone={getTierBadgeTone(
+                  player.valuation.tier?.tier,
+                  player.isFreeAgent
+                )}
               >
                 {player.valuation.tierLabel}
               </Badge>
-              <Badge
-                tone={
-                  player.transferStatus === "Siap Ditransfer"
-                    ? "green"
-                    : player.transferStatus === "Negosiasi"
-                      ? "warning"
-                      : "neutral"
-                }
-              >
+              <Badge tone={getTransferStatusTone(player.transferStatus)}>
                 {player.transferStatus}
               </Badge>
               {player.verified ? (

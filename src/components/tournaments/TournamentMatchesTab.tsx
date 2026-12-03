@@ -157,7 +157,7 @@ export function TournamentMatchesTab({
               ))}
             </select>
 
-            {matchdays.length > 1 ? (
+            {matchdays.length >= 1 ? (
               <select
                 aria-label="Filter pekan"
                 value={matchdayFilter}

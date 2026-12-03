@@ -26,16 +26,18 @@
   --color-accent-soft: #e4efe3;
   --color-pitch-signal: #7be35c;
 
-  /* Trophy & Tier Prestige Tokens */
-  --color-gold: #a66f0c;
+  /* Trophy & Tier Prestige Tokens
+   * NOTE: --color-gold (#855505) passes WCAG AA (>6:1) on light/gold-soft surfaces.
+   * --color-gold-bright (#e6b447) MUST ONLY be used on dark turf (#102418 / #173623) surfaces. */
+  --color-gold: #855505;
   --color-gold-bright: #e6b447;
   --color-gold-soft: #fcf3db;
-  --color-silver: #52606d;
+  --color-silver: #3f4c58;
   --color-silver-soft: #eef2f5;
-  --color-bronze: #9a4f23;
+  --color-bronze: #7c3d18;
   --color-bronze-soft: #fbeee6;
 
-  --color-warning: #a1520a;
+  --color-warning: #8a4306;
   --color-warning-soft: #fef3dc;
   --color-danger: #bf2626;
   --color-danger-soft: #fdeaea;

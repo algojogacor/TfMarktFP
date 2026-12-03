@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Trash2 } from "lucide-react";
 import { formatRupiah } from "@/lib/domain/pricing";
 import type { PlayerDto } from "@/lib/services/players";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge, Card, ErrorState } from "@/components/ui/primitives";
 
 export function AdminPlayersTab({
@@ -15,6 +16,10 @@ export function AdminPlayersTab({
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{
+    readonly id: string;
+    readonly nick: string;
+  } | null>(null);
 
   async function patchPlayer(id: string, body: Record<string, unknown>) {
     setBusyId(id);
@@ -35,13 +40,15 @@ export function AdminPlayersTab({
     }
   }
 
-  async function removePlayer(id: string, nick: string) {
-    if (!window.confirm(`Hapus player ${nick} secara permanen?`)) return;
+  async function confirmRemovePlayer() {
+    if (!confirmTarget) return;
+    const { id } = confirmTarget;
     setBusyId(id);
     setError(null);
     try {
       const res = await fetch(`/api/players/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Gagal menghapus player.");
+      setConfirmTarget(null);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menghapus.");
@@ -119,9 +126,11 @@ export function AdminPlayersTab({
                     <button
                       type="button"
                       disabled={busyId === p.id}
-                      onClick={() => removePlayer(p.id, p.nick)}
+                      onClick={() =>
+                        setConfirmTarget({ id: p.id, nick: p.nick })
+                      }
                       aria-label={`Hapus ${p.nick}`}
-                      className="inline-flex min-h-[36px] items-center rounded-lg border border-[#f5b8b8] px-2.5 text-xs font-bold text-[var(--color-danger)]"
+                      className="inline-flex min-h-[36px] cursor-pointer items-center rounded-lg border border-[#f5b8b8] px-2.5 text-xs font-bold text-[var(--color-danger)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -132,6 +141,20 @@ export function AdminPlayersTab({
           </tbody>
         </table>
       </Card>
+
+      <ConfirmDialog
+        open={confirmTarget !== null}
+        title="Hapus Pemain Permanen?"
+        description={
+          confirmTarget
+            ? `Pemain "${confirmTarget.nick}" beserta data valuasinya akan dihapus permanen dari direktori.`
+            : ""
+        }
+        confirmLabel="Ya, Hapus Pemain"
+        busy={busyId !== null}
+        onCancel={() => setConfirmTarget(null)}
+        onConfirm={() => void confirmRemovePlayer()}
+      />
     </div>
   );
 }

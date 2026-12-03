@@ -71,6 +71,7 @@ export const tournamentPlayerRegisterSchema = z.object({
   nick: z.string().trim().min(2, "Nick pemain wajib diisi.").max(50),
   position: z.enum(PLAYER_POSITIONS).default("ST"),
   photoUrl: optionalSafeHttpUrl,
+  committeeCode: optionalTrimmedString(40),
 });
 
 export const tournamentMatchScoreSchema = z.object({

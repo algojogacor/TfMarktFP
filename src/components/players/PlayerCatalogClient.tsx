@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { RotateCcw, Search } from "lucide-react";
 import { SINGLE_POSITIONS } from "@/lib/domain/characters";
 import type { PlayerDto } from "@/lib/services/players";
 import { Button } from "@/components/ui/button";
@@ -16,17 +16,47 @@ export function PlayerCatalogClient({
   readonly initialPlayers: readonly PlayerDto[];
 }) {
   const [query, setQuery] = useState("");
-  const [pos, setPos] = useState<string>("ALL");
+  const [selectedPositions, setSelectedPositions] = useState<string[]>([]);
   const [segment, setSegment] = useState<"all" | "club" | "fa">("all");
   const [sort, setSort] = useState<"transfer" | "market" | "rating" | "stars">(
     "transfer"
   );
 
+  const hasActiveFilter =
+    query.trim().length > 0 ||
+    selectedPositions.length > 0 ||
+    segment !== "all" ||
+    sort !== "transfer";
+
+  function togglePosition(posCode: string) {
+    setSelectedPositions((prev) =>
+      prev.includes(posCode)
+        ? prev.filter((item) => item !== posCode)
+        : [...prev, posCode]
+    );
+  }
+
+  function handleResetFilters() {
+    setQuery("");
+    setSelectedPositions([]);
+    setSegment("all");
+    setSort("transfer");
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return [...initialPlayers]
       .filter((p) => {
-        if (pos !== "ALL" && !p.position.includes(pos)) return false;
+        if (selectedPositions.length > 0) {
+          const tokens = p.position
+            .toUpperCase()
+            .split(/[\/,\s]+/)
+            .filter(Boolean);
+          const matchesAny = selectedPositions.some((code) =>
+            tokens.includes(code)
+          );
+          if (!matchesAny) return false;
+        }
         if (segment === "fa" && !p.isFreeAgent) return false;
         if (segment === "club" && p.isFreeAgent) return false;
         if (!q) return true;
@@ -44,7 +74,7 @@ export function PlayerCatalogClient({
         if (sort === "stars") return b.starsWc - a.starsWc;
         return b.valuation.transferRp - a.valuation.transferRp;
       });
-  }, [initialPlayers, query, pos, segment, sort]);
+  }, [initialPlayers, query, selectedPositions, segment, sort]);
 
   return (
     <div className="space-y-5">
@@ -83,21 +113,37 @@ export function PlayerCatalogClient({
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            {["ALL", ...SINGLE_POSITIONS].map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPos(p)}
-                aria-pressed={pos === p}
-                className={`min-h-[34px] cursor-pointer rounded-[4px] px-2.5 text-xs font-bold tracking-wide uppercase transition-colors ${
-                  pos === p
-                    ? "bg-[var(--color-accent)] text-white"
-                    : "bg-[var(--color-surface-subtle)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-                }`}
-              >
-                {p === "ALL" ? "Semua" : p}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={() => setSelectedPositions([])}
+              aria-pressed={selectedPositions.length === 0}
+              className={`min-h-[34px] cursor-pointer rounded-[4px] px-2.5 text-xs font-bold tracking-wide uppercase transition-colors ${
+                selectedPositions.length === 0
+                  ? "bg-[var(--color-accent)] text-white"
+                  : "bg-[var(--color-surface-subtle)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+              }`}
+            >
+              Semua Posisi
+            </button>
+            {SINGLE_POSITIONS.map((p) => {
+              const active = selectedPositions.includes(p);
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => togglePosition(p)}
+                  aria-pressed={active}
+                  title="Bisa pilih lebih dari satu posisi sekaligus"
+                  className={`min-h-[34px] cursor-pointer rounded-[4px] px-2.5 text-xs font-bold tracking-wide uppercase transition-colors ${
+                    active
+                      ? "bg-[var(--color-accent)] text-white"
+                      : "bg-[var(--color-surface-subtle)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                  }`}
+                >
+                  {p}
+                </button>
+              );
+            })}
             <span
               className="mx-1 hidden h-4 w-px bg-[var(--color-border-strong)] sm:inline-block"
               aria-hidden="true"
@@ -125,9 +171,21 @@ export function PlayerCatalogClient({
             ))}
           </div>
 
-          <span className="font-mono-num text-xs font-bold text-[var(--color-ink-muted)]">
-            {filtered.length} pemain
-          </span>
+          <div className="flex items-center gap-2.5">
+            {hasActiveFilter ? (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-[4px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2.5 text-xs font-bold text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent-strong)]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Reset Filter</span>
+              </button>
+            ) : null}
+            <span className="font-mono-num text-xs font-bold text-[var(--color-ink-muted)]">
+              {filtered.length} pemain
+            </span>
+          </div>
         </div>
       </div>
 

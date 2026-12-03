@@ -9,6 +9,7 @@ import { listClubsWithStats } from "@/lib/services/clubs";
 import { listPlayers } from "@/lib/services/players";
 import { getScheduleConfig } from "@/lib/services/schedules";
 import { listSparringListings } from "@/lib/services/sparring";
+import { listTournaments } from "@/lib/services/tournaments-core";
 import { SectionHeader } from "@/components/ui/primitives";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
@@ -35,6 +36,7 @@ export default async function AdminPage() {
     players,
     clubs,
     sparrings,
+    tournaments,
     sparringSchedule,
     transferSchedule,
     logs,
@@ -43,6 +45,7 @@ export default async function AdminPage() {
     listPlayers(db, { isAdmin: true, includeInactive: true }),
     listClubsWithStats(db, true),
     listSparringListings(db),
+    listTournaments(db),
     getScheduleConfig(db, "sparring"),
     getScheduleConfig(db, "transfer"),
     listRecentAuditLogs(db, 60),
@@ -52,14 +55,15 @@ export default async function AdminPage() {
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
       <SectionHeader
-        eyebrow="Otorisasi Server-Side Aktif"
+        eyebrow="Sesi Admin Aktif"
         title="Panel Manajemen Admin"
-        description="Verifikasi player, kelola club, eksekusi transfer, publikasi media, jadwal buka–tutup WIB, dan riwayat aktivitas."
+        description="Verifikasi player, kelola club, eksekusi transfer, moderasi turnamen, publikasi media, jadwal buka–tutup WIB, dan riwayat aktivitas."
       />
       <AdminDashboardClient
         players={players}
         clubs={clubs}
         sparrings={sparrings}
+        tournaments={tournaments}
         sparringSchedule={sparringSchedule}
         transferSchedule={transferSchedule}
         auditLogs={logs.map((l) => ({

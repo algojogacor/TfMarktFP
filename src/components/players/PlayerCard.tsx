@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, Star } from "lucide-react";
 import { formatRupiah } from "@/lib/domain/pricing";
 import type { PlayerDto } from "@/lib/services/players";
+import { getTierBadgeTone, getTransferStatusTone } from "@/lib/ui/tier-badge";
 import { ShineBorder } from "@/components/magicui/shine-border";
 import { Badge } from "@/components/ui/primitives";
 
@@ -19,21 +20,11 @@ export function PlayerCard({
 
   const isTierSS = player.valuation.tier?.tier === "SS";
   const isTierS = player.valuation.tier?.tier === "S";
-
-  const statusTone =
-    player.transferStatus === "Siap Ditransfer"
-      ? "green"
-      : player.transferStatus === "Negosiasi"
-        ? "warning"
-        : "neutral";
-
-  const tierTone = isTierSS
-    ? "gold"
-    : player.isFreeAgent
-      ? "gold"
-      : isTierS
-        ? "solid"
-        : "green";
+  const statusTone = getTransferStatusTone(player.transferStatus);
+  const tierTone = getTierBadgeTone(
+    player.valuation.tier?.tier,
+    player.isFreeAgent
+  );
 
   return (
     <Link
