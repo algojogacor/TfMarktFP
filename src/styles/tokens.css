@@ -27,7 +27,7 @@
   --color-pitch-signal: #7be35c;
 
   /* Trophy & Tier Prestige Tokens
-   * NOTE: --color-gold (#855505) passes WCAG AA (>6:1) on light/gold-soft surfaces.
+   * NOTE: --color-gold (#855505) passes WCAG AA (5.75:1) on light/gold-soft surfaces.
    * --color-gold-bright (#e6b447) MUST ONLY be used on dark turf (#102418 / #173623) surfaces. */
   --color-gold: #855505;
   --color-gold-bright: #e6b447;

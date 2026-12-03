@@ -4,6 +4,21 @@
 
 ## Log Entries
 
+### 2026-12-03 08:14 — Add Admin Media Article Moderation & Delete UI (Resolve Final P2/P3 Re-Audit Notes)
+- **Summary:** Closed the final 2 minor notes from the 95/100 re-audit by adding a published media moderation list with in-app `ConfirmDialog` deletion inside `/admin` (Tab `Transfer & Media`), wired to the existing admin-protected `DELETE /api/media/[id]` endpoint, and updated the exact WCAG contrast ratio comment in `tokens.css` (`5.75:1`).
+- **Changes:**
+  - `src/components/admin/AdminMediaModerationCard.tsx` (new) — Reusable moderation list card displaying category, origin badge (`Rilis Resmi` / `Publikasi Admin`), WIB timestamp, view count, quick link, and safe in-app `ConfirmDialog` delete action.
+  - `src/app/admin/page.tsx`, `src/components/admin/{AdminDashboardClient,AdminTransferMediaTab}.tsx` — Fetched `listMediaPosts(db)` in parallel on `/admin` and rendered `AdminMediaModerationCard` inside the `Transfer & Media` tab.
+  - `src/styles/tokens.css` — Updated `--color-gold` contrast comment to exact `5.75:1` on `#fcf3db`.
+- **Skills Used:** `clean-code`, `verification-before-completion`
+- **Verification:**
+  - `npm run typecheck` — PASS (exit 0)
+  - `npm run lint` — PASS (exit 0)
+  - `npm test` — PASS (15 test files, 59/59 tests passed)
+  - `npm run build` — PASS (33 routes compiled)
+- **Open Risks / Next Steps:**
+  - Arya can now delete `SDFDSF` and any leftover `[QA]` auto-generated media posts directly from `/admin` → `Transfer & Media` → `Moderasi Daftar Artikel Media` with 1 click.
+
 ### 2026-12-03 07:46 — Resolve Full QA & UI/UX Audit (P1–P3 Fixes, WCAG Contrast, Admin Privacy, Tournament Delete & UX Polish)
 - **Summary:** Resolved every UI, UX, security, and functional finding from the full production audit (score 76/100 → release-ready code). Fixed WCAG AA contrast on gold badges, differentiated Tier SS–E and Free Agent badge hierarchy, fixed the SSR hydration race that left the Beranda 2D Character Showcase empty on first paint, added a Top-3 stepped Podium on `/ranking`, hardened Admin privacy with a global session bar + click-to-reveal WA controls on public pages, replaced all native `window.confirm()` calls with an accessible in-app `ConfirmDialog`, implemented Admin Tournament Delete + server/UI roster lock on ongoing/finished tournaments + registered-roster enforcement on match stats, built a custom Indonesian stadium `not-found.tsx`, upgraded `/pemain` to multi-select positions with Reset Filter, added custom Indonesian validation to `/sparring`, added a live inline Poster PNG preview on `/media/[slug]`, and cleaned all remaining dev jargon.
 - **Changes:**

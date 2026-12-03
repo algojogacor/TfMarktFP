@@ -7,16 +7,20 @@ import { GAME_CHARACTERS } from "@/lib/domain/characters";
 import { formatRupiah } from "@/lib/domain/pricing";
 import { uploadToCloudinary } from "@/lib/client/image-upload";
 import type { ClubDto } from "@/lib/services/clubs";
+import type { MediaPostDto } from "@/lib/services/media";
 import type { PlayerDto } from "@/lib/services/players";
 import { MEDIA_CATEGORIES } from "@/lib/validators/transfer-media";
 import { Card, ErrorState } from "@/components/ui/primitives";
+import { AdminMediaModerationCard } from "./AdminMediaModerationCard";
 
 export function AdminTransferMediaTab({
   players,
   clubs,
+  mediaPosts,
 }: {
   readonly players: readonly PlayerDto[];
   readonly clubs: readonly ClubDto[];
+  readonly mediaPosts: readonly MediaPostDto[];
 }) {
   const router = useRouter();
   const [playerId, setPlayerId] = useState(players[0]?.id ?? "");
@@ -314,6 +318,8 @@ export function AdminTransferMediaTab({
           </form>
         </Card>
       </div>
+
+      <AdminMediaModerationCard posts={mediaPosts} />
     </div>
   );
 }

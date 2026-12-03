@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogOut } from "lucide-react";
 import type { ScheduleConfig } from "@/lib/domain/schedule";
 import type { ClubDto } from "@/lib/services/clubs";
+import type { MediaPostDto } from "@/lib/services/media";
 import type { PlayerDto } from "@/lib/services/players";
 import type { SparringDto } from "@/lib/services/sparring";
 import type { TournamentSummaryDto } from "@/lib/services/tournaments-core";
@@ -31,6 +32,7 @@ type AdminTabKey =
 export function AdminDashboardClient({
   players,
   clubs,
+  mediaPosts,
   sparrings,
   tournaments,
   sparringSchedule,
@@ -40,6 +42,7 @@ export function AdminDashboardClient({
 }: {
   readonly players: readonly PlayerDto[];
   readonly clubs: readonly ClubDto[];
+  readonly mediaPosts: readonly MediaPostDto[];
   readonly sparrings: readonly SparringDto[];
   readonly tournaments: readonly TournamentSummaryDto[];
   readonly sparringSchedule: ScheduleConfig;
@@ -106,7 +109,11 @@ export function AdminDashboardClient({
         <AdminClubsTab clubs={clubs} />
       </TabsContent>
       <TabsContent value="transfer">
-        <AdminTransferMediaTab players={players} clubs={clubs} />
+        <AdminTransferMediaTab
+          players={players}
+          clubs={clubs}
+          mediaPosts={mediaPosts}
+        />
       </TabsContent>
       <TabsContent value="tournaments">
         <AdminTournamentsTab tournaments={tournaments} />

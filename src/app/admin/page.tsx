@@ -6,6 +6,7 @@ import {
   listRecentAuditLogs,
 } from "@/lib/services/analytics";
 import { listClubsWithStats } from "@/lib/services/clubs";
+import { listMediaPosts } from "@/lib/services/media";
 import { listPlayers } from "@/lib/services/players";
 import { getScheduleConfig } from "@/lib/services/schedules";
 import { listSparringListings } from "@/lib/services/sparring";
@@ -35,6 +36,7 @@ export default async function AdminPage() {
   const [
     players,
     clubs,
+    mediaPosts,
     sparrings,
     tournaments,
     sparringSchedule,
@@ -44,6 +46,7 @@ export default async function AdminPage() {
   ] = await Promise.all([
     listPlayers(db, { isAdmin: true, includeInactive: true }),
     listClubsWithStats(db, true),
+    listMediaPosts(db),
     listSparringListings(db),
     listTournaments(db),
     getScheduleConfig(db, "sparring"),
@@ -62,6 +65,7 @@ export default async function AdminPage() {
       <AdminDashboardClient
         players={players}
         clubs={clubs}
+        mediaPosts={mediaPosts}
         sparrings={sparrings}
         tournaments={tournaments}
         sparringSchedule={sparringSchedule}
